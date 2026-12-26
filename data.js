@@ -1,5 +1,6 @@
 // =========================================================================
-// CMU-CS 376 – 98 TRẮC NGHIỆM + 20 TRẢ LỜI NGẮN + 4 TỰ LUẬN
+// CMU-CS 376 – 98 TRẮC NGHIỆM (HỖ TRỢ CHỌN NHIỀU ĐÁP ÁN & >4 LỰA CHỌN)
+// + 20 TRẢ LỜI NGẮN + 4 TỰ LUẬN
 // =========================================================================
 
 const QUIZ_BANK = [
@@ -70,18 +71,18 @@ const QUIZ_BANK = [
   { id: 62, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "The ___ payload allows peers to identify packet flows for processing by IPsec services.", options: ["Configuration", "Vendor ID", "Traffic Selector", "Extensible Authentication Protocol"], answer: 2, explain: "Traffic Selector định danh luồng gói tin cần đi qua IPsec." },
   { id: 63, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "What method is used to allow two VPN peers to establish shared secret keys over an untrusted network?", options: ["AES", "SHA", "RSA", "DH"], answer: 3, explain: "Diffie-Hellman (DH) dùng để trao đổi khóa bí mật chung qua mạng không tin cậy." },
   { id: 64, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "Which phase is used for private management traffic between the two VPN peers?", options: ["IPsec", "IKE Phase 1", "IKE Phase 2", "IKE Phase 3"], answer: 1, explain: "IKE Phase 1 thiết lập kênh quản lý bảo mật (ISAKMP SA) giữa hai VPN peer." },
-  { id: 65, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "Which of the following are negotiated during IKE Phase 1? (Đề gốc chọn cả 4; ưu tiên D nếu chỉ chọn 1)", options: ["Hashing", "DH group", "Encryption", "Authentication method"], answer: 3, explain: "IKE Phase 1 thương lượng HAGLE: Hashing, Authentication, DH Group, Lifetime, Encryption." },
-  { id: 66, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "What are the two main methods for authenticating a peer as the last step of IKE Phase 1? (Choose all that apply)", options: ["RSA signatures & PSK (pre-shared key)", "Only DH Group 2", "TCP three-way handshake", "Only PSK"], answer: 0, explain: "Hai phương thức chính là RSA signatures (dùng chứng thư số) và Pre-shared key (PSK)." },
-  { id: 67, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "Three reasons an organization might implement a Cisco VPN instead of point-to-point WAN links?", options: ["reduced cost, increased security, scalability", "better throughput, reduced latency, broadband incompatibility", "only reduced latency and cost", "increased latency, lower cost, less security"], answer: 0, explain: "3 lợi ích chính của VPN: giảm chi phí (reduced cost), tăng bảo mật (increased security), dễ mở rộng (scalability)." },
+  { id: 65, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "Which of the following are negotiated during IKE Phase 1? (Choose all that apply)", options: ["Hashing", "DH group", "Encryption", "Authentication method", "TCP three-way handshake"], answer: [0, 1, 2, 3], multi: true, selectHint: "Chọn 4 đáp án", explain: "IKE Phase 1 thương lượng HAGLE: Hashing, Authentication, DH Group, Lifetime, Encryption." },
+  { id: 66, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "What are the two main methods for authenticating a peer as the last step of IKE Phase 1? (Choose all that apply)", options: ["RSA signatures", "Pre-shared key (PSK)", "DH Group 2", "TCP three-way handshake", "MD5 checksum"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "Hai phương thức chính là RSA signatures (dùng chứng thư số) và Pre-shared key (PSK)." },
+  { id: 67, topic: "vpn", topicName: "RSA, Chữ ký số & IPsec/VPN", q: "Which three reasons explain why an organization might implement a Cisco VPN instead of point-to-point WAN links? (Choose three)", options: ["reduced cost", "increased security", "scalability", "better throughput", "reduced latency"], answer: [0, 1, 2], multi: true, selectHint: "Chọn 3 đáp án", explain: "3 lợi ích chính của VPN: giảm chi phí (reduced cost), tăng bảo mật (increased security), dễ mở rộng (scalability)." },
 
   // ---------- PHẦN III: QUẢN TRỊ AN NINH MẠNG CISCO (68–98) ----------
   { id: 68, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which identification number is valid for an extended ACL?", options: ["1", "64", "99", "100"], answer: 3, explain: "Extended ACL dùng dải số 100–199 (và 2000–2699). 1–99 là Standard ACL." },
   { id: 69, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "On which options are standard access lists based?", options: ["destination address and wildcard mask", "destination address and subnet mask", "source address and subnet mask", "source address and wildcard mask"], answer: 3, explain: "Standard ACL chỉ lọc dựa trên địa chỉ IP nguồn và wildcard mask." },
-  { id: 70, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What three pieces of information can be used in an extended access list to filter traffic?", options: ["protocol, TCP/UDP ports, source & destination IP", "VLAN number, MAC address, protocol", "switch port number, VLAN number, destination IP", "MAC address, TCP/UDP ports, VLAN"], answer: 0, explain: "Extended ACL lọc theo: protocol, IP nguồn/đích và cổng TCP/UDP." },
+  { id: 70, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What three pieces of information can be used in an extended access list to filter traffic? (Choose three)", options: ["protocol", "TCP/UDP ports", "source and destination IP addresses", "VLAN number", "MAC address"], answer: [0, 1, 2], multi: true, selectHint: "Chọn 3 đáp án", explain: "Extended ACL lọc theo: protocol, IP nguồn/đích và cổng TCP/UDP." },
   { id: 71, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which statement about named ACLs is true?", options: ["They support standard and extended ACLs.", "They filter usernames and passwords for Telnet/SSH.", "They filter Layer 7 traffic.", "They support standard ACLs only."], answer: 0, explain: "Named ACL hỗ trợ cả Standard và Extended ACL." },
-  { id: 72, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two keywords can be substituted for access list wildcards while configuring ACLs?", options: ["all & range", "any & host", "host & subnet", "any & subnet"], answer: 1, explain: "any thay cho 0.0.0.0 255.255.255.255; host thay cho 0.0.0.0." },
+  { id: 72, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two keywords can be substituted for access list wildcards while configuring ACLs? (Choose two)", options: ["any", "host", "all", "range", "subnet"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "any thay cho 0.0.0.0 255.255.255.255; host thay cho 0.0.0.0." },
   { id: 73, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "The company internetwork is subnetted using /29. Which wildcard mask matches an entire /29 subnetwork?", options: ["255.255.255.224", "255.255.255.248", "0.0.0.7", "0.0.0.3"], answer: 2, explain: "/29 = 255.255.255.248 → wildcard = 255.255.255.255 - 255.255.255.248 = 0.0.0.7." },
-  { id: 74, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Allow traffic from 192.168.146.0, .147.0, .148.0, and .149.0 only. Which two ACL statements are best?", options: ["permit ip 192.168.146.0 0.0.1.255 & 192.168.148.0 0.0.1.255", "permit ip 192.168.147.0 0.0.255.255 & 192.168.149.0 0.0.255.255", "permit ip 192.168.146.0 0.0.0.255 & 192.168.146.0 255.255.255.0", "permit ip 192.168.146.0 0.0.3.255"], answer: 0, explain: "146–147 gom bằng 192.168.146.0 0.0.1.255; 148–149 gom bằng 192.168.148.0 0.0.1.255." },
+  { id: 74, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Allow traffic from 192.168.146.0, .147.0, .148.0, and .149.0 only. Which two ACL statements are best? (Choose two)", options: ["permit ip 192.168.146.0 0.0.1.255", "permit ip 192.168.148.0 0.0.1.255", "permit ip 192.168.147.0 0.0.255.255", "permit ip 192.168.149.0 0.0.255.255", "permit ip 192.168.146.0 0.0.0.255"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "146–147 gom bằng 192.168.146.0 0.0.1.255; 148–149 gom bằng 192.168.148.0 0.0.1.255." },
   { id: 75, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "When are packets processed by an inbound access list?", options: ["before they are routed to an outbound interface", "after they are routed to an outbound interface", "before and after they are routed", "after routing, before outbound queue"], answer: 0, explain: "Inbound ACL xử lý gói tin trước khi định tuyến (routing) ra cổng đích." },
   { id: 76, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which command helps verify which interfaces are affected by an ACL?", options: ["show ip access-lists", "show access-lists", "show interface", "show ip interface"], answer: 3, explain: "show ip interface hiển thị ACL nào đang gắn vào interface theo chiều in/out." },
   { id: 77, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "show access-lists shows: 10 deny tcp any any time-range nonworkhours (active), 20 permit ... (inactive). Most likely reason for lost connectivity?", options: ["The permit all ACL entry on R1 is inactive.", "The ACL of R1 is misconfigured.", "A deny all ACL entry is currently active on R1.", "An implicit deny is causing R1 to block traffic."], answer: 2, explain: "Dòng 10 deny tcp any any đang ở trạng thái (active)." },
@@ -90,49 +91,269 @@ const QUIZ_BANK = [
   { id: 80, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which command permits SSH or Telnet access to a Cisco switch on vty lines?", options: ["transport output all", "transport preferred all", "transport type all", "transport input all"], answer: 3, explain: "Lệnh transport input all (hoặc transport input ssh) trên line vty." },
   { id: 81, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which command saves dynamically learned MAC addresses into the config as they connect?", options: ["switchport port-security", "switchport port-security mac-address sticky", "switchport port-security maximum 10", "switchport mode access"], answer: 1, explain: "Tham số sticky tự động ghi MAC học được vào running-config." },
   { id: 82, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Action resulting from: switchport port-security & switchport port-security mac-address sticky?", options: ["Saved in startup-configuration", "Saved in running-configuration", "Saved in VLAN database", "Static MAC saved in startup-config"], answer: 1, explain: "Địa chỉ MAC học động sẽ được lưu vào running-configuration." },
-  { id: 83, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two statements are true about port security on a switch?", options: ["Applies to dynamic access ports & EtherChannels", "Max dynamic MAC learning & sticky adds to running-config", "Voice VLAN cannot use sticky MAC", "Only static MAC works"], answer: 1, explain: "Port security giới hạn số MAC học động và sticky lưu MAC đó vào running-config." },
+  { id: 83, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two statements are true about port security on a switch? (Choose two)", options: ["A maximum number of dynamically learned MAC addresses can be configured", "The sticky keyword adds dynamically learned MAC addresses to the running-config", "It applies to EtherChannels and dynamic access ports", "Voice VLAN cannot use sticky MAC addresses", "Only static MAC addresses work with port security"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "Port security giới hạn số MAC học động và sticky lưu MAC đó vào running-config." },
   { id: 84, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What Cisco Catalyst switch feature defines ports as trusted for DHCP server connections?", options: ["DHCP snooping", "port security", "802.1x", "private VLANs"], answer: 0, explain: "DHCP snooping phân loại cổng trusted (nối DHCP server) và untrusted." },
   { id: 85, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which feature validates address requests and filters out invalid DHCP messages?", options: ["IP Source Guard", "port security", "DHCP snooping", "dynamic ARP inspection"], answer: 2, explain: "DHCP snooping xác thực yêu cầu và lọc các thông điệp DHCP giả mạo." },
   { id: 86, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Where does a switch maintain DHCP snooping information?", options: ["in the MAC address table", "in the CAM table", "in the DHCP binding database", "in the VLAN database"], answer: 2, explain: "Thông tin IP–MAC–Port–VLAN được lưu trong DHCP binding database." },
   { id: 87, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which feature monitors traffic on a switch by replicating it to another port(s) on the same switch?", options: ["copy run start", "traceroute", "ICMP Echo IP SLA", "SPAN"], answer: 3, explain: "SPAN (Switched Port Analyzer / Port Mirroring) sao chép lưu lượng để giám sát." },
-  { id: 88, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What are three valid reasons to assign ports to VLANs on a switch?", options: ["isolate broadcast, group hosts by function, increase security", "increase collision domain, easier VTP, more devices", "replace firewalls, lower latency, encrypt data", "assign static MAC, disable STP, enable Telnet"], answer: 0, explain: "VLAN giúp cô lập broadcast, gom nhóm theo chức năng và tăng bảo mật." },
-  { id: 89, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What three features can protect the data plane?", options: ["ACLs, antispoofing, DHCP-snooping", "QoS, IPS, routing", "policing, QoS, HTTP", "VLAN, VTP, STP"], answer: 0, explain: "Bảo vệ data plane: ACLs, antispoofing (IP Source Guard/DAI), DHCP-snooping." },
+  { id: 88, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What are three valid reasons to assign ports to VLANs on a switch? (Choose three)", options: ["isolate broadcast domains", "group hosts by function", "increase security", "increase collision domains", "encrypt data across the switch"], answer: [0, 1, 2], multi: true, selectHint: "Chọn 3 đáp án", explain: "VLAN giúp cô lập broadcast, gom nhóm theo chức năng và tăng bảo mật." },
+  { id: 89, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "What three features can protect the data plane? (Choose three)", options: ["ACLs", "antispoofing (IP Source Guard / DAI)", "DHCP snooping", "QoS policing", "VTP"], answer: [0, 1, 2], multi: true, selectHint: "Chọn 3 đáp án", explain: "Bảo vệ data plane: ACLs, antispoofing (IP Source Guard/DAI), DHCP-snooping." },
   { id: 90, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which IEEE mechanism authenticates devices when they attempt to connect to a local network?", options: ["802.1x", "802.11", "802.2x", "802.3x"], answer: 0, explain: "IEEE 802.1X kiểm soát truy cập mạng dựa trên cổng (port-based authentication)." },
   { id: 91, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "WLAN setup requiring >=128-bit encryption while keeping 802.11n speeds?", options: ["Static WEP", "WPA-TKIP", "WPA2-AES", "CKIP"], answer: 2, explain: "WPA2-AES (CCMP) đáp ứng mã hóa mạnh và duy trì tốc độ cao chuẩn 802.11n." },
-  { id: 92, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Valid Layer 2 security policy for 802.11ac enhanced speeds? (Đề gốc chọn WPA2-AES và OPEN)", options: ["WPA2 (TKIP)", "WPA (AES)", "OPEN", "WEP"], answer: 2, explain: "Chuẩn 802.11ac chỉ hỗ trợ WPA2-AES và OPEN (không dùng TKIP/WEP)." },
-  { id: 93, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Three management protocols that provide encrypted access to wireless equipment?", options: ["SSH, HTTPS, SNMPv3", "Telnet, HTTP, SNMPv2c", "SSH, HTTP, SNMPv1", "HTTPS, Telnet, SNMPv3"], answer: 0, explain: "3 giao thức quản trị có mã hóa: SSH, HTTPS và SNMPv3." },
-  { id: 94, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Two authentication methods for wireless single sign-on (SSO)?", options: ["LDAP & RADIUS", "Local auth & PSK", "WEP & PSK", "Local auth & LDAP"], answer: 0, explain: "LDAP và RADIUS hỗ trợ xác thực tập trung / SSO cho mạng không dây." },
+  { id: 92, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two Layer 2 security policies are valid for 802.11ac enhanced speeds? (Choose two)", options: ["WPA2 (TKIP)", "WPA (AES)", "OPEN", "WEP", "WPA2 (AES)"], answer: [2, 4], multi: true, selectHint: "Chọn 2 đáp án", explain: "Chuẩn 802.11ac chỉ hỗ trợ WPA2-AES và OPEN (không dùng TKIP/WEP)." },
+  { id: 93, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which three management protocols provide encrypted access to wireless equipment? (Choose three)", options: ["SSH", "HTTPS", "SNMPv3", "Telnet", "HTTP", "SNMPv2c"], answer: [0, 1, 2], multi: true, selectHint: "Chọn 3 đáp án", explain: "3 giao thức quản trị có mã hóa: SSH, HTTPS và SNMPv3." },
+  { id: 94, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two authentication methods can be used for wireless single sign-on (SSO)? (Choose two)", options: ["LDAP", "RADIUS", "Local authentication", "PSK", "WEP"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "LDAP và RADIUS hỗ trợ xác thực tập trung / SSO cho mạng không dây." },
   { id: 95, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Guest wireless requiring users to log in via a splash page prior to accessing the network?", options: ["LDAP", "RADIUS", "local authentication", "WebAuth"], answer: 3, explain: "WebAuth (Web Authentication) hiển thị trang đăng nhập (captive portal/splash page)." },
-  { id: 96, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two security appliances will you use in a network?", options: ["ATM & IOS", "IDS & IPS", "IOX & SDM", "IOS & SDM"], answer: 1, explain: "IDS (phát hiện xâm nhập) và IPS (ngăn chặn xâm nhập)." },
+  { id: 96, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which two security appliances will you use in a network? (Choose two)", options: ["IDS", "IPS", "ATM", "IOS", "SDM"], answer: [0, 1], multi: true, selectHint: "Chọn 2 đáp án", explain: "IDS (phát hiện xâm nhập) và IPS (ngăn chặn xâm nhập)." },
   { id: 97, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which statement is true of all firewalls?", options: ["They maintain a state table.", "They hide the source of network connections.", "They operate at Layer 7 of the OSI model.", "They are multihomed devices."], answer: 3, explain: "Mọi firewall đều là thiết bị multihomed (có ít nhất 2 giao diện mạng)." },
   { id: 98, topic: "cisco", topicName: "Quản trị an ninh mạng Cisco", q: "Which statement is true regarding a stateless packet-filtering firewall?", options: ["It can operate at Layer 4 of the OSI model.", "It is more secure than a stateful firewall.", "It tracks packets as part of a stream.", "It is not susceptible to IP spoofing attacks."], answer: 0, explain: "Stateless packet-filtering firewall có thể lọc đến Layer 4 (cổng TCP/UDP)." }
 ];
 
-// ==================== 20 CÂU TRẢ LỜI NGẮN ====================
+// ==================== 20 CÂU TRẢ LỜI NGẮN (ĐÃ BỔ SUNG KIẾN THỨC MỞ RỘNG & BIẾN THỂ THI) ====================
 const SHORT_ESSAY_DATA = [
-  { id: 1, numLabel: "Câu 1", topic: "crypto", topicName: "Mật mã & Hash", question: "What is ciphertext?", hint: "Bản mã đầu ra sau khi mã hóa.", answer: "Ciphertext is the scrambled, unreadable output produced after applying an encryption algorithm and a key to plaintext." },
-  { id: 2, numLabel: "Câu 2", topic: "acl", topicName: "ACL & Wildcard", question: "What is the purpose of a wildcard mask in an ACL?", hint: "Bit 0 và bit 1.", answer: "A wildcard mask tells the router which bits of an IPv4 address to check (0 = match exact bit) and which bits to ignore (1 = ignore bit) when filtering packets." },
-  { id: 3, numLabel: "Câu 3", topic: "acl", topicName: "ACL & Wildcard", question: "What wildcard mask would match the subnet range 172.30.16.0 to 172.30.31.255?", hint: "31 - 16 = 15 ở octet thứ 3.", answer: "0.0.15.255 (16 contiguous /24 blocks: 31 − 16 = 15 in the third octet)." },
-  { id: 4, numLabel: "Câu 4", topic: "crypto", topicName: "Mật mã & Hash", question: "What is plaintext?", hint: "Dữ liệu gốc đọc được.", answer: "Plaintext is the original, readable message or unencrypted data fed into an encryption algorithm as input." },
-  { id: 5, numLabel: "Câu 5", topic: "key", topicName: "Key & Chữ ký số", question: "What does \"public key\" mean in asymmetric cryptography?", hint: "Khóa chia sẻ công khai.", answer: "The public key is the openly shared key in an asymmetric key pair used by anyone to encrypt messages for the key owner or to verify the owner's digital signatures." },
-  { id: 6, numLabel: "Câu 6", topic: "crypto", topicName: "Mật mã & Hash", question: "Name one symmetric encryption algorithm.", hint: "AES, DES, 3DES, RC4...", answer: "AES (Advanced Encryption Standard) — other valid examples: DES, 3DES, RC4." },
-  { id: 7, numLabel: "Câu 7", topic: "crypto", topicName: "Mật mã & Hash", question: "Which type of cryptography uses the same key for encryption and decryption?", hint: "Đối xứng.", answer: "Symmetric cryptography (also known as private-key or conventional cryptography)." },
-  { id: 8, numLabel: "Câu 8", topic: "crypto", topicName: "Mật mã & Hash", question: "Name one asymmetric encryption algorithm.", hint: "RSA, ECC, DH...", answer: "RSA — other valid examples: ECC, Diffie-Hellman, ElGamal." },
-  { id: 9, numLabel: "Câu 9", topic: "crypto", topicName: "Mật mã & Hash", question: "What is a hash function?", hint: "Hàm một chiều độ dài cố định.", answer: "A cryptographic hash function is a one-way mathematical algorithm that maps an arbitrary-length input message into a fixed-length output string (hash value or message digest) used to verify data integrity." },
-  { id: 10, numLabel: "Câu 10", topic: "acl", topicName: "ACL & Wildcard", question: "Write the wildcard mask for a /24 network.", hint: "255.255.255.255 - 255.255.255.0", answer: "0.0.0.255" },
-  { id: 11, numLabel: "Câu 11", topic: "crypto", topicName: "Mật mã & Hash", question: "What is the main purpose of cryptography?", hint: "4 tính chất bảo mật.", answer: "The main purpose of cryptography is to secure information and communications by ensuring confidentiality, integrity, authentication, and non-repudiation against unauthorized parties." },
-  { id: 12, numLabel: "Câu 12", topic: "acl", topicName: "ACL & Wildcard", question: "In a wildcard mask, what does the bit \"0\" mean?", hint: "Match hay ignore?", answer: "A binary bit 0 means the corresponding bit in the IP address must match (must be checked)." },
-  { id: 13, numLabel: "Câu 13", topic: "crypto", topicName: "Mật mã & Hash", question: "An attacker captures an encrypted message but cannot decrypt it because they do not have the key. Which cryptographic property is being upheld?", hint: "C trong CIA.", answer: "Confidentiality." },
-  { id: 14, numLabel: "Câu 14", topic: "key", topicName: "Key & Chữ ký số", question: "What does \"private key\" mean in asymmetric cryptography?", hint: "Khóa bí mật của chủ sở hữu.", answer: "The private key is the secret key kept exclusively by its owner, used to decrypt messages encrypted with the corresponding public key or to generate digital signatures." },
-  { id: 15, numLabel: "Câu 15", topic: "crypto", topicName: "Mật mã & Hash", question: "What is a \"Brute-force attack\"?", hint: "Thử vét cạn mọi khóa.", answer: "A brute-force attack is an exhaustive key-search attack in which the attacker systematically tries every possible key until an intelligible plaintext translation is found." },
-  { id: 16, numLabel: "Câu 16", topic: "acl", topicName: "ACL & Wildcard", question: "What keyword can replace the wildcard mask 0.0.0.0 in ACLs?", hint: "Đứng trước IP cụ thể.", answer: "host (placed before the specific IP address, e.g., host 192.168.1.10)." },
-  { id: 17, numLabel: "Câu 17", topic: "crypto", topicName: "Mật mã & Hash", question: "A database stores user passwords by hashing them. An attacker steals the hash values. Why can't the attacker easily recover the original passwords?", hint: "Pre-image resistance / một chiều.", answer: "Because cryptographic hash functions possess pre-image resistance (one-way property), making it computationally infeasible to reverse a hash output back into its original input." },
-  { id: 18, numLabel: "Câu 18", topic: "key", topicName: "Key & Chữ ký số", question: "Which protocol is commonly used for secure key exchange?", hint: "DH hoặc IKE.", answer: "Diffie-Hellman (DH) key exchange protocol (or IKE in IPsec)." },
-  { id: 19, numLabel: "Câu 19", topic: "crypto", topicName: "Mật mã & Hash", question: "We have the following hash string: 4c99fa5ad51c114e27677072e219727c. Can you identify the hashing algorithm used here?", hint: "32 ký tự hex = 128 bit.", answer: "MD5 (The string contains 32 hexadecimal characters = 128 bits, which is the fixed output length of MD5)." },
-  { id: 20, numLabel: "Câu 20", topic: "key", topicName: "Key & Chữ ký số", question: "Scenario: A user receives a software update file digitally signed by the vendor. What does the digital signature guarantee?", hint: "3 tính chất.", answer: "It guarantees Authenticity (genuinely from the vendor), Integrity (not altered in transit), and Non-repudiation (vendor cannot deny signing the file)." }
+  {
+    id: 1, numLabel: "Câu 1", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "What is ciphertext?",
+    hint: "Bản mã đầu ra sau khi mã hóa.",
+    answer: "Ciphertext is the scrambled, unreadable output produced after applying an encryption algorithm and a key to plaintext.",
+    related: "Ciphertext (bản mã) là đầu ra sau quá trình Encryption (mã hóa) trên Plaintext (bản rõ) bằng một thuật toán và khóa (Key). Độ an toàn của hệ mật không nằm ở việc giấu thuật toán mà nằm ở khóa bí mật (nguyên lý Kerckhoffs).",
+    variants: [
+      "What is the difference between plaintext and ciphertext?",
+      "Which process converts plaintext into ciphertext and vice versa?",
+      "Why is ciphertext considered safe to transmit over an insecure channel?"
+    ]
+  },
+  {
+    id: 2, numLabel: "Câu 2", topic: "acl", topicName: "ACL & Wildcard",
+    question: "What is the purpose of a wildcard mask in an ACL?",
+    hint: "Bit 0 và bit 1.",
+    answer: "A wildcard mask tells the router which bits of an IPv4 address to check (0 = match exact bit) and which bits to ignore (1 = ignore bit) when filtering packets.",
+    related: "Wildcard mask là nghịch đảo theo từng bit của Subnet mask (255.255.255.255 − subnet mask). Bit 0 nghĩa là phải khớp chính xác (must match), bit 1 nghĩa là bỏ qua (don't care / ignore). ACL xử lý từ trên xuống và luôn có implicit deny any ở cuối.",
+    variants: [
+      "How do you calculate a wildcard mask from a subnet mask?",
+      "Contrast the meaning of bit 0 and bit 1 in a wildcard mask versus a subnet mask.",
+      "What happens if a packet does not match any entry in a Cisco ACL?"
+    ]
+  },
+  {
+    id: 3, numLabel: "Câu 3", topic: "acl", topicName: "ACL & Wildcard",
+    question: "What wildcard mask would match the subnet range 172.30.16.0 to 172.30.31.255?",
+    hint: "31 - 16 = 15 ở octet thứ 3.",
+    answer: "0.0.15.255 (16 contiguous /24 blocks: 31 − 16 = 15 in the third octet).",
+    related: "Mẹo tính nhanh: Lấy địa chỉ cuối trừ địa chỉ đầu của dải IP (172.30.31.255 − 172.30.16.0 = 0.0.15.255). Chú ý số block phải là lũy thừa của 2 (1, 2, 4, 8, 16, 32...) thì mới gom gọn bằng 1 wildcard mask duy nhất.",
+    variants: [
+      "What wildcard mask matches the range 192.168.0.0 to 192.168.3.255? (Đáp án: 0.0.3.255)",
+      "What wildcard mask matches a /26 or /27 subnet? (/26 → 0.0.0.63; /27 → 0.0.0.31)",
+      "Write an ACL statement to match a single host 10.1.1.5 without using the host keyword. (0.0.0.0)"
+    ]
+  },
+  {
+    id: 4, numLabel: "Câu 4", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "What is plaintext?",
+    hint: "Dữ liệu gốc đọc được.",
+    answer: "Plaintext is the original, readable message or unencrypted data fed into an encryption algorithm as input.",
+    related: "Plaintext (bản rõ / cleartext) là dữ liệu gốc ở dạng có thể đọc hiểu trước khi được mã hóa. Khi giải mã (decryption) bản mã với khóa đúng, kết quả thu lại chính là plaintext ban đầu.",
+    variants: [
+      "Give an example of plaintext and ciphertext in everyday communication.",
+      "In a symmetric cryptosystem, what is the input to the decryption algorithm?",
+      "Define cleartext vs plaintext in network security."
+    ]
+  },
+  {
+    id: 5, numLabel: "Câu 5", topic: "key", topicName: "Key & Chữ ký số",
+    question: "What does \"public key\" mean in asymmetric cryptography?",
+    hint: "Khóa chia sẻ công khai.",
+    answer: "The public key is the openly shared key in an asymmetric key pair used by anyone to encrypt messages for the key owner or to verify the owner's digital signatures.",
+    related: "Trong mật mã bất đối xứng, mỗi người dùng có 1 cặp khóa (Public Key, Private Key). Public Key công khai cho mọi người biết: dùng để MÃ HÓA dữ liệu gửi cho chủ sở hữu (bảo mật) hoặc XÁC MINH chữ ký số của chủ sở hữu (xác thực).",
+    variants: [
+      "Which key is used to encrypt a message in asymmetric encryption for confidentiality?",
+      "Which key is used to verify a digital signature?",
+      "Compare the role of a public key vs a private key in RSA."
+    ]
+  },
+  {
+    id: 6, numLabel: "Câu 6", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "Name one symmetric encryption algorithm.",
+    hint: "AES, DES, 3DES, RC4...",
+    answer: "AES (Advanced Encryption Standard) — other valid examples: DES, 3DES, RC4.",
+    related: "AES (khối 128-bit, khóa 128/192/256-bit) là chuẩn mã hóa đối xứng phổ biến nhất hiện nay. DES (khóa hiệu dụng 56-bit) đã lỗi thời vì dễ bị vét cạn (brute-force). RC4 là mã dòng (stream cipher), còn AES/DES/3DES là mã khối (block cipher).",
+    variants: [
+      "Distinguish between a block cipher and a stream cipher with one example each.",
+      "Why is DES no longer considered secure for modern applications?",
+      "Which symmetric key sizes does AES support? (128, 192, 256 bits)"
+    ]
+  },
+  {
+    id: 7, numLabel: "Câu 7", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "Which type of cryptography uses the same key for encryption and decryption?",
+    hint: "Đối xứng.",
+    answer: "Symmetric cryptography (also known as private-key or conventional cryptography).",
+    related: "Mã hóa đối xứng (Symmetric / Conventional / Secret-key) rất NHANH, phù hợp mã hóa dữ liệu lớn (file, VPN tunnel), nhưng khó khăn ở bài toán trao đổi và quản lý khóa an toàn giữa N người dùng (cần N(N−1)/2 khóa).",
+    variants: [
+      "What is the main advantage and disadvantage of symmetric cryptography?",
+      "How many secret keys are needed for 10 users to communicate securely using symmetric encryption? (10×9/2 = 45)",
+      "Give another name for symmetric-key encryption."
+    ]
+  },
+  {
+    id: 8, numLabel: "Câu 8", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "Name one asymmetric encryption algorithm.",
+    hint: "RSA, ECC, DH...",
+    answer: "RSA — other valid examples: ECC, Diffie-Hellman, ElGamal.",
+    related: "RSA dựa trên độ khó phân tích số nguyên lớn thành thừa số nguyên tố (n = p×q). ECC (Elliptic Curve Cryptography) cho độ bảo mật tương đương RSA nhưng dùng khóa ngắn hơn nhiều. DH dùng cho trao đổi khóa.",
+    variants: [
+      "What mathematical problem is the security of RSA based on?",
+      "Why is asymmetric cryptography generally slower than symmetric cryptography?",
+      "Name an asymmetric algorithm commonly used for key exchange."
+    ]
+  },
+  {
+    id: 9, numLabel: "Câu 9", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "What is a hash function?",
+    hint: "Hàm một chiều độ dài cố định.",
+    answer: "A cryptographic hash function is a one-way mathematical algorithm that maps an arbitrary-length input message into a fixed-length output string (hash value or message digest) used to verify data integrity.",
+    related: "3 tính chất bảo mật của hàm băm: (1) Pre-image resistance (một chiều, không giải ngược được), (2) Second pre-image resistance (khó tìm M2 ≠ M1 cùng hash), (3) Collision resistance (khó tìm bất kỳ cặp M1 ≠ M2 nào cùng hash).",
+    variants: [
+      "What is the difference between encryption and hashing?",
+      "Name two cryptographic hash algorithms and their output bit lengths (MD5: 128-bit, SHA-1: 160-bit, SHA-256: 256-bit).",
+      "Which CIA triad property does a hash function primarily protect? (Integrity)"
+    ]
+  },
+  {
+    id: 10, numLabel: "Câu 10", topic: "acl", topicName: "ACL & Wildcard",
+    question: "Write the wildcard mask for a /24 network.",
+    hint: "255.255.255.255 - 255.255.255.0",
+    answer: "0.0.0.255",
+    related: "Bảng nhớ nhanh CIDR → Wildcard mask: /24 → 0.0.0.255 | /25 → 0.0.0.127 | /26 → 0.0.0.63 | /27 → 0.0.0.31 | /28 → 0.0.0.15 | /29 → 0.0.0.7 | /30 → 0.0.0.3 | /32 → 0.0.0.0 (host).",
+    variants: [
+      "Write the wildcard mask for a /29 network. (0.0.0.7)",
+      "Write the wildcard mask for a /16 network. (0.0.255.255)",
+      "Convert subnet mask 255.255.240.0 into a wildcard mask. (0.0.15.255)"
+    ]
+  },
+  {
+    id: 11, numLabel: "Câu 11", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "What is the main purpose of cryptography?",
+    hint: "4 tính chất bảo mật.",
+    answer: "The main purpose of cryptography is to secure information and communications by ensuring confidentiality, integrity, authentication, and non-repudiation against unauthorized parties.",
+    related: "Bốn mục tiêu cốt lõi: Confidentiality (bảo mật - mã hóa), Integrity (toàn vẹn - hàm băm/MAC), Authentication (xác thực danh tính - chứng thư/MAC), Non-repudiation (chống chối bỏ - chữ ký số).",
+    variants: [
+      "List the three pillars of the CIA triad.",
+      "Which security service prevents a sender from denying they sent a message? (Non-repudiation)",
+      "How does cryptography protect data in transit and data at rest?"
+    ]
+  },
+  {
+    id: 12, numLabel: "Câu 12", topic: "acl", topicName: "ACL & Wildcard",
+    question: "In a wildcard mask, what does the bit \"0\" mean?",
+    hint: "Match hay ignore?",
+    answer: "A binary bit 0 means the corresponding bit in the IP address must match (must be checked).",
+    related: "Nhớ mẹo ngược với Subnet mask: Trong Wildcard mask, 0 = Check/Match (bắt buộc giống), 1 = Ignore (không quan tâm). Trong Subnet mask, 1 = Network bit, 0 = Host bit.",
+    variants: [
+      "In a wildcard mask, what does the bit \"1\" mean? (Ignore)",
+      "What does the wildcard mask 255.255.255.255 correspond to? (any)",
+      "What does the wildcard mask 0.0.0.0 correspond to? (host)"
+    ]
+  },
+  {
+    id: 13, numLabel: "Câu 13", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "An attacker captures an encrypted message but cannot decrypt it because they do not have the key. Which cryptographic property is being upheld?",
+    hint: "C trong CIA.",
+    answer: "Confidentiality.",
+    related: "Nếu kẻ tấn công nghe lén (passive attack / eavesdropping) nhưng không đọc được nội dung → Confidentiality được giữ vững. Nếu kẻ tấn công sửa gói tin và bị phát hiện → Integrity được giữ vững. Nếu hệ thống vẫn phục vụ khi bị DDoS → Availability.",
+    variants: [
+      "An attacker modifies a packet in transit and the receiver detects the change via SHA-256. Which property is upheld? (Integrity)",
+      "A bank verifies a customer's identity via a digital certificate before granting access. Which property is upheld? (Authentication)",
+      "What type of attack is capturing traffic without modifying it? (Passive attack)"
+    ]
+  },
+  {
+    id: 14, numLabel: "Câu 14", topic: "key", topicName: "Key & Chữ ký số",
+    question: "What does \"private key\" mean in asymmetric cryptography?",
+    hint: "Khóa bí mật của chủ sở hữu.",
+    answer: "The private key is the secret key kept exclusively by its owner, used to decrypt messages encrypted with the corresponding public key or to generate digital signatures.",
+    related: "Private Key TUYỆT ĐỐI KHÔNG chia sẻ cho bất kỳ ai. Ai nắm được Private Key có thể (1) giải mã mọi thư gửi cho chủ sở hữu và (2) giả mạo chữ ký số của chủ sở hữu.",
+    variants: [
+      "What happens if a user's private key is compromised?",
+      "Which key is used to sign a document to create a digital signature? (Sender's private key)",
+      "Which key is used to decrypt a message encrypted with Alice's public key? (Alice's private key)"
+    ]
+  },
+  {
+    id: 15, numLabel: "Câu 15", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "What is a \"Brute-force attack\"?",
+    hint: "Thử vét cạn mọi khóa.",
+    answer: "A brute-force attack is an exhaustive key-search attack in which the attacker systematically tries every possible key until an intelligible plaintext translation is found.",
+    related: "Phân biệt 2 loại tấn công phá mã: Brute-force (thử vét cạn mọi khóa — trung bình cần thử 2^(k−1) khóa) và Cryptanalytic attack (phân tích đặc điểm toán học/thống kê của thuật toán để suy khóa nhanh hơn).",
+    variants: [
+      "How does increasing the key size affect a brute-force attack?",
+      "Why is Caesar cipher extremely vulnerable to brute-force attacks? (Chỉ có 25 khóa khả dĩ)",
+      "Distinguish between a brute-force attack and a cryptanalytic attack."
+    ]
+  },
+  {
+    id: 16, numLabel: "Câu 16", topic: "acl", topicName: "ACL & Wildcard",
+    question: "What keyword can replace the wildcard mask 0.0.0.0 in ACLs?",
+    hint: "Đứng trước IP cụ thể.",
+    answer: "host (placed before the specific IP address, e.g., host 192.168.1.10).",
+    related: "Hai từ khóa rút gọn bắt buộc thuộc trong Cisco ACL: `host X.X.X.X` thay cho `X.X.X.X 0.0.0.0`, và `any` thay cho `0.0.0.0 255.255.255.255`.",
+    variants: [
+      "What keyword replaces 0.0.0.0 255.255.255.255 in an ACL? (any)",
+      "Write an equivalent ACL entry for: permit ip 10.0.0.5 0.0.0.0 any.",
+      "Where should standard ACLs vs extended ACLs be placed in a network? (Standard: gần đích; Extended: gần nguồn)"
+    ]
+  },
+  {
+    id: 17, numLabel: "Câu 17", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "A database stores user passwords by hashing them. An attacker steals the hash values. Why can't the attacker easily recover the original passwords?",
+    hint: "Pre-image resistance / một chiều.",
+    answer: "Because cryptographic hash functions possess pre-image resistance (one-way property), making it computationally infeasible to reverse a hash output back into its original input.",
+    related: "Thực tế, để chống Rainbow Table attack khi mật khẩu yếu bị trùng nhau, hệ thống còn thêm Salt (chuỗi ngẫu nhiên duy nhất cho mỗi user) trước khi băm (bcrypt, Argon2).",
+    variants: [
+      "Why should applications add a salt when hashing passwords?",
+      "What is a dictionary attack or rainbow table attack on hashed passwords?",
+      "What property of a hash function prevents two different inputs from producing the same digest? (Collision resistance)"
+    ]
+  },
+  {
+    id: 18, numLabel: "Câu 18", topic: "key", topicName: "Key & Chữ ký số",
+    question: "Which protocol is commonly used for secure key exchange?",
+    hint: "DH hoặc IKE.",
+    answer: "Diffie-Hellman (DH) key exchange protocol (or IKE in IPsec).",
+    related: "Diffie-Hellman cho phép hai bên tạo ra chung một khóa bí mật (shared secret) ngay trên kênh truyền không tin cậy dựa trên bài toán Logarit rời rạc. Tuy nhiên DH thuần túy không có xác thực nên dễ bị Man-in-the-Middle (MITM) nếu thiếu chữ ký/chứng thư.",
+    variants: [
+      "What attack is unauthenticated Diffie-Hellman vulnerable to? (Man-in-the-Middle)",
+      "How does IPsec solve the key exchange problem in IKE Phase 1? (Dùng DH Group)",
+      "What mathematical problem is Diffie-Hellman based on? (Discrete Logarithm Problem)"
+    ]
+  },
+  {
+    id: 19, numLabel: "Câu 19", topic: "crypto", topicName: "Mật mã & Hash",
+    question: "We have the following hash string: 4c99fa5ad51c114e27677072e219727c. Can you identify the hashing algorithm used here?",
+    hint: "32 ký tự hex = 128 bit.",
+    answer: "MD5 (The string contains 32 hexadecimal characters = 128 bits, which is the fixed output length of MD5).",
+    related: "Mẹo đếm độ dài hex (mỗi ký tự hex = 4 bit): MD5 = 32 hex (128-bit) • SHA-1 = 40 hex (160-bit) • SHA-256 = 64 hex (256-bit) • SHA-512 = 128 hex (512-bit).",
+    variants: [
+      "How many hexadecimal characters are in a SHA-256 hash? (64 ký tự)",
+      "How many bits is a SHA-1 message digest? (160 bits = 40 hex chars)",
+      "Why is MD5 no longer recommended for digital signatures? (Dễ xảy ra xung đột - collision attack)"
+    ]
+  },
+  {
+    id: 20, numLabel: "Câu 20", topic: "key", topicName: "Key & Chữ ký số",
+    question: "Scenario: A user receives a software update file digitally signed by the vendor. What does the digital signature guarantee?",
+    hint: "3 tính chất.",
+    answer: "It guarantees Authenticity (genuinely from the vendor), Integrity (not altered in transit), and Non-repudiation (vendor cannot deny signing the file).",
+    related: "Lưu ý bẫy thi: Chữ ký số KHÔNG đảm bảo tính Confidentiality (bảo mật nội dung) vì thông điệp gốc vẫn có thể đọc được nếu không được mã hóa thêm. Quy trình ký: băm file bằng SHA-256 → mã hóa mã băm bằng Private Key của người gửi.",
+    variants: [
+      "Does a digital signature provide confidentiality? Explain briefly. (Không)",
+      "Which key does the sender use to sign a file, and which key does the receiver use to verify it?",
+      "Explain why a digital signature is applied to the hash of a message rather than the entire message. (Tối ưu tốc độ)"
+    ]
+  }
 ];
 
-// ==================== 4 DẠNG TỰ LUẬN + NOTE + BÀI GIẢI VÍ DỤ ====================
+// ==================== 4 DẠNG TỰ LUẬN + NOTE + KIẾN THỨC MỞ RỘNG + DỰ ĐOÁN BIẾN THỂ ====================
 const ESSAY_GUIDES_DATA = [
   {
     id: "rsa",
@@ -148,6 +369,18 @@ const ESSAY_GUIDES_DATA = [
       "Mã hóa C = M^e mod n; Giải mã M = C^d mod n (dùng lũy thừa theo bình phương liên tiếp khi số mũ lớn)."
     ],
     tip: "Độ an toàn của RSA dựa trên bài toán không khả thi về mặt tính toán: phân tích số nguyên lớn n = p×q thành thừa số nguyên tố và suy ra khóa riêng d từ khóa công khai (e, n).",
+    relatedKnowledge: [
+      "Điều kiện chọn e: 1 < e < φ(n) và gcd(e, φ(n)) = 1 (nguyên tố cùng nhau). Nếu đề không cho sẵn e, chọn số nguyên tố nhỏ hợp lệ (như 3, 5, 7, 11).",
+      "Tìm nghịch đảo modular d: dùng thuật toán Euclid mở rộng (Extended Euclidean Algorithm) khi φ(n) lớn; với số nhỏ có thể thử k = 1, 2, 3... sao cho (k·φ(n) + 1) chia hết cho e.",
+      "Tính lũy thừa nhanh (Square-and-Multiply): tách số mũ thành tổng các lũy thừa của 2 rồi lấy mod n sau từng bước để không tràn số.",
+      "Ứng dụng kép của RSA: Mã hóa bảo mật (dùng PU người nhận để mã hóa, PR để giải mã) và Chữ ký số (dùng PR người gửi để ký, PU để xác minh)."
+    ],
+    examPredictions: [
+      "Đề đổi cặp số nguyên tố (ví dụ p = 7, q = 11 hoặc p = 5, q = 11) và cho sẵn e, yêu cầu tìm d, PU, PR rồi mã hóa M và giải mã lại.",
+      "Đề cho n, e, C và yêu cầu giải mã C (phải tự phân tích n = p×q → tính φ(n) → tìm d → tính M = C^d mod n).",
+      "Câu hỏi phụ lý thuyết: Vì sao độ an toàn RSA dựa vào bài toán phân tích thừa số nguyên tố? Hoặc vì sao M phải thỏa mãn M < n?",
+      "Biến thể chữ ký số RSA: Ký thông điệp M bằng khóa riêng S = M^d mod n, sau đó xác minh M' = S^e mod n."
+    ],
     practice: {
       prompt: "Bài giải ví dụ gốc: Mã hóa plaintext M = 14, sau đó giải mã ciphertext với p = 3 và q = 17.",
       answer: "PU = {3, 51}, PR = {11, 51} • Ciphertext C = 41 • Plaintext khôi phục M = 14.",
@@ -173,6 +406,17 @@ const ESSAY_GUIDES_DATA = [
       "Áp dụng 3 quy tắc: Cùng hàng (dịch phải 1 ô, vòng lại) • Cùng cột (dịch xuống 1 ô, vòng lại) • Khác hàng & cột (hình chữ nhật: đổi góc trên cùng hàng)."
     ],
     tip: "Kiểm tra kỹ tọa độ (row, col) của từng chữ cái trước khi suy ra chữ mã hóa.",
+    relatedKnowledge: [
+      "Loại bỏ ký tự lặp trong từ khóa trước khi điền vào ma trận (ví dụ khóa MONARCHY → giữ nguyên; khóa BALLOON → BALON).",
+      "Khi tách bản rõ, nếu gặp 2 chữ giống nhau trong CÙNG 1 cặp (như LL trong HELLO → HE | LX | LO) thì phải chèn X vào giữa rồi tách lại từ đầu.",
+      "Nếu số ký tự sau khi chèn bị lẻ, thêm X (hoặc Z nếu ký tự cuối là X) vào cuối cùng để đủ cặp.",
+      "Quy tắc GIẢI MÃ Playfair ngược lại: Cùng hàng → dịch TRÁI 1 ô (vòng lại); Cùng cột → dịch LÊN 1 ô (vòng lại); Hình chữ nhật → giữ nguyên cách đổi góc cùng hàng."
+    ],
+    examPredictions: [
+      "Đề cho khóa mới (ví dụ MONARCHY, SECURITY, DANANG) và bản rõ có cặp chữ trùng (như BALLOON, HELLO) để bẫy việc quên chèn X.",
+      "Đề yêu cầu GIẢI MÃ một bản mã Playfair thay vì mã hóa (dễ bị nhầm hướng dịch sang phải/xuống thay vì trái/lên).",
+      "Câu hỏi phụ: Tại sao Playfair an toàn hơn Caesar/monoalphabetic? (Vì mã hóa theo cặp 2 chữ digram, làm phẳng phân bố tần suất 26 chữ cái đơn lẻ thành 26×26 = 676 cặp)."
+    ],
     practice: {
       prompt: "Bài giải ví dụ gốc: Với khóa DUYTAN, mã hóa bản rõ \"DUYTANUNIVERSITY\" bằng mật mã Playfair.",
       answer: "UYTADFDBHWFQWGAT",
@@ -198,6 +442,16 @@ const ESSAY_GUIDES_DATA = [
       "Ánh xạ ngược giá trị số C về chữ cái để thu được bản mã."
     ],
     tip: "Với giải mã (C − k) < 0, cộng thêm 26 trước khi đổi về chữ cái.",
+    relatedKnowledge: [
+      "Caesar là mật mã thay thế đơn bảng chữ cái (monoalphabetic substitution cipher) với không gian khóa cực nhỏ: chỉ có 25 khóa hữu hiệu (k = 1..25).",
+      "Dễ bị phá vỡ bởi 2 cách: Tấn công vét cạn (Brute-force thử đủ 25 khóa) và Phân tích tần suất chữ cái (Frequency analysis, ví dụ chữ E xuất hiện nhiều nhất trong tiếng Anh).",
+      "Nếu đề dùng bảng mã mở rộng có cả chữ số hoặc khoảng trắng thì mod 26 sẽ đổi thành mod N (N là kích thước bảng ký tự đề cho)."
+    ],
+    examPredictions: [
+      "Đề yêu cầu GIẢI MÃ bản mã Caesar với khóa k cho trước (áp dụng công thức p = (C − k + 26) mod 26).",
+      "Đề cho cặp bản rõ & bản mã (ví dụ D → K) và hỏi khóa k là bao nhiêu rồi giải mã cả câu.",
+      "Biến thể mở rộng lên mật mã đa bảng chữ cái Vigenère (dùng từ khóa lặp lại) hoặc Affine Cipher: C = (a·p + b) mod 26."
+    ],
     practice: {
       prompt: "Bài giải ví dụ gốc: Sử dụng Caesar Cipher để mã hóa \"DUYTANUNIVERSITY\" với khóa k = 7.",
       answer: "KBFAHUBUPCLYZPAF",
@@ -222,6 +476,16 @@ const ESSAY_GUIDES_DATA = [
       "E (Encryption Family): họ hàm mã hóa Ek: P → C. D (Decryption Family): họ hàm giải mã Dk': C → P khôi phục bản rõ (k'=k với đối xứng, k'≠k với bất đối xứng)."
     ],
     tip: "Khi vẽ sơ đồ hệ mật đối xứng, nhớ ghi đủ 2 kênh: Kênh không an toàn (Insecure Channel) truyền Ciphertext C và Kênh an toàn (Secure Channel) truyền khóa k từ Key Source.",
+    relatedKnowledge: [
+      "Trong sơ đồ mã hóa đối xứng chuẩn của William Stallings gồm 5 khối chính: Plaintext → Encryption Algorithm (E) → Ciphertext (truyền qua kênh không an toàn) → Decryption Algorithm (D) → Plaintext, cùng Key Source cấp Secret Key K qua kênh an toàn.",
+      "Nguyên lý Kerckhoffs: Độ an toàn của một hệ mật phải phụ thuộc hoàn toàn vào tính bí mật của khóa K, không phải vào việc giấu thuật toán E hay D.",
+      "Phân biệt hai loại kẻ tấn công trong mô hình: Passive attacker (nghe lén bản mã C) và Active attacker (chặn sửa, chèn giả mạo hoặc phát lại bản mã)."
+    ],
+    examPredictions: [
+      "Đề yêu cầu vẽ sơ đồ hệ mật BẤT ĐỐI XỨNG (6 thành phần: thêm cặp khóa PU/PR, không còn kênh an toàn truyền Secret Key) và so sánh với hệ đối xứng.",
+      "Đề hỏi 2 điều kiện tối thiểu để sử dụng an toàn mã hóa đối xứng (thuật toán mạnh + phân phối và bảo vệ khóa K an toàn).",
+      "Câu hỏi phân biệt Symmetric vs Asymmetric về: số lượng khóa, tốc độ xử lý, bài toán phân phối khóa và ứng dụng thực tế (mã hóa dữ liệu vs chữ ký số/trao đổi khóa)."
+    ],
     practice: {
       prompt: "Trình bày lại ý nghĩa 5 thành phần (P, C, K, E, D) và vẽ sơ đồ mô hình hệ mật đối xứng.",
       answer: "P, C, K là 3 không gian hữu hạn; E, D là 2 họ hàm mã hóa/giải mã; sơ đồ gồm Sender → E → C → D → Recipient + Key Source.",

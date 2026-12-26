@@ -224,3 +224,16 @@ body {
   text-align: justify;
   text-justify: inter-word;
 }
+
+/* Multi-select quiz badge */
+.multi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin-left: 0.35rem;
+}

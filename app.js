@@ -1,8 +1,9 @@
 // =========================================================================
 // STATE MANAGEMENT & APPLICATION LOGIC (CMU-CS 376 – Network Security & Cryptography)
+// Hỗ trợ đầy đủ: Câu trắc nghiệm chọn 1 & chọn NHIỀU đáp án + Trả lời ngắn + Tự luận + Dự đoán biến thể
 // =========================================================================
 
-const STORAGE_KEY = 'cmucs376_netsec_study_v1';
+const STORAGE_KEY = 'cmucs376_netsec_study_v2';
 let appState = {
   sessions: [],
   wrongQuestionIds: [],
@@ -20,7 +21,7 @@ let appState = {
 
 function loadState() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cmucs376_netsec_study_v1');
     if (saved) {
       const parsed = JSON.parse(saved);
       appState = {
@@ -86,7 +87,8 @@ function launchTopicQuiz(topicCode) {
   switchTab('quiz');
   resetQuizToSetup();
   document.getElementById('quiz-topic').value = topicCode;
-  selectQuizCount(topicCode === 'vpn' ? 21 : (topicCode === 'cisco' ? 31 : 46));
+  const count = QUIZ_BANK.filter(q => q.topic === topicCode).length || 50;
+  selectQuizCount(count);
   startQuizSession();
 }
 
@@ -106,10 +108,19 @@ function quickPracticeWrong() {
   if (appState.wrongQuestionIds.length > 0) startQuizSession();
 }
 
-// ==================== QUIZ LOGIC ====================
+// ==================== QUIZ LOGIC (FLEXIBLE OPTION COUNT + SINGLE & MULTI-SELECT) ====================
 let selectedQuizCount = 50;
 let selectedQuizMode = 'instant';
-let currentQuiz = { questions: [], userAnswers: [], currentIndex: 0, startTime: null, timerInterval: null, elapsedSeconds: 0, topic: 'all' };
+let currentQuiz = {
+  questions: [],
+  userAnswers: [],     // single: number|null | multi: number[]
+  revealedMulti: [],   // boolean[] for instant mode multi-select check
+  currentIndex: 0,
+  startTime: null,
+  timerInterval: null,
+  elapsedSeconds: 0,
+  topic: 'all'
+};
 
 function selectQuizCount(count) {
   selectedQuizCount = count;
@@ -138,8 +149,50 @@ function shuffleArray(arr) {
   return copy;
 }
 
+function arraysEqualAsSets(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b)) return false;
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort((x, y) => x - y);
+  const sb = [...b].sort((x, y) => x - y);
+  return sa.every((v, i) => v === sb[i]);
+}
+
+function getOptionLabel(index) {
+  if (index >= 0 && index < 26) return String.fromCharCode(65 + index); // A..Z
+  return String(index + 1);
+}
+
+function normalizeCorrectIndices(q, optionCount) {
+  const raw = Array.isArray(q.answers)
+    ? q.answers
+    : (Array.isArray(q.answer) ? q.answer : [q.answer]);
+  return [...new Set(
+    raw
+      .map(v => Number(v))
+      .filter(n => Number.isInteger(n) && n >= 0 && n < optionCount)
+  )];
+}
+
+function isQuestionCorrect(q, userAns) {
+  if (q.multi) {
+    return Array.isArray(userAns) && arraysEqualAsSets(userAns, q.correctIndices);
+  }
+  return userAns === q.correctIndex;
+}
+
+function isQuestionAnswered(q, userAns) {
+  if (q.multi) return Array.isArray(userAns) && userAns.length > 0;
+  return userAns !== null && userAns !== undefined;
+}
+
 function startQuizSession() {
-  const topic = document.getElementById('quiz-topic').value;
+  if (typeof QUIZ_BANK === 'undefined' || !Array.isArray(QUIZ_BANK) || QUIZ_BANK.length === 0) {
+    alert('Không tải được ngân hàng câu hỏi (QUIZ_BANK). Vui lòng kiểm tra file data.js và tải lại trang.');
+    return;
+  }
+
+  const topicEl = document.getElementById('quiz-topic');
+  const topic = topicEl ? topicEl.value : 'all';
   let pool = [];
   if (topic === 'all') pool = [...QUIZ_BANK];
   else if (topic === 'wrong') {
@@ -149,13 +202,45 @@ function startQuizSession() {
     pool = QUIZ_BANK.filter(q => q.topic === topic);
   }
 
+  if (pool.length === 0) {
+    alert('Không tìm thấy câu hỏi nào trong chuyên đề này.');
+    return;
+  }
+
+  if (currentQuiz.timerInterval) {
+    clearInterval(currentQuiz.timerInterval);
+  }
+
   const shuffledPool = shuffleArray(pool).slice(0, selectedQuizCount).map(q => {
-    const indexedOptions = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const validCorrect = normalizeCorrectIndices(q, opts.length);
+    const isMulti = Boolean(q.multi) || validCorrect.length > 1;
+    const correctSet = new Set(validCorrect);
+    const indexedOptions = opts.map((text, idx) => ({ text: String(text), isCorrect: correctSet.has(idx) }));
     const shuffledOpts = shuffleArray(indexedOptions);
-    return { ...q, shuffledOptions: shuffledOpts, correctIndex: shuffledOpts.findIndex(o => o.isCorrect) };
+
+    if (isMulti) {
+      const correctIndices = shuffledOpts.map((o, i) => o.isCorrect ? i : -1).filter(i => i >= 0);
+      return { ...q, multi: true, shuffledOptions: shuffledOpts, correctIndices };
+    }
+    return {
+      ...q,
+      multi: false,
+      shuffledOptions: shuffledOpts,
+      correctIndex: shuffledOpts.findIndex(o => o.isCorrect)
+    };
   });
 
-  currentQuiz = { questions: shuffledPool, userAnswers: new Array(shuffledPool.length).fill(null), currentIndex: 0, startTime: Date.now(), elapsedSeconds: 0, topic };
+  currentQuiz = {
+    questions: shuffledPool,
+    userAnswers: shuffledPool.map(q => q.multi ? [] : null),
+    revealedMulti: shuffledPool.map(() => false),
+    currentIndex: 0,
+    startTime: Date.now(),
+    timerInterval: null,
+    elapsedSeconds: 0,
+    topic
+  };
   document.getElementById('quiz-setup').classList.add('hidden');
   document.getElementById('quiz-result').classList.add('hidden');
   document.getElementById('quiz-active').classList.remove('hidden');
@@ -164,10 +249,11 @@ function startQuizSession() {
 }
 
 function startTimer() {
-  clearInterval(currentQuiz.timerInterval);
+  if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
   currentQuiz.timerInterval = setInterval(() => {
     currentQuiz.elapsedSeconds = Math.floor((Date.now() - currentQuiz.startTime) / 1000);
-    document.getElementById('quiz-timer').textContent = formatTime(currentQuiz.elapsedSeconds);
+    const timerEl = document.getElementById('quiz-timer');
+    if (timerEl) timerEl.textContent = formatTime(currentQuiz.elapsedSeconds);
   }, 1000);
 }
 
@@ -179,53 +265,83 @@ function renderQuizQuestion() {
   const idx = currentQuiz.currentIndex;
   const total = currentQuiz.questions.length;
   const q = currentQuiz.questions[idx];
+  if (!q) return;
+
   const userChoice = currentQuiz.userAnswers[idx];
+  const isRevealed = q.multi
+    ? (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[idx])
+    : (selectedQuizMode === 'instant' && userChoice !== null && userChoice !== undefined);
 
   document.getElementById('quiz-progress-text').textContent = `Câu ${idx + 1} / ${total}`;
   document.getElementById('quiz-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
-  document.getElementById('quiz-q-tag').innerHTML = `<i class="fa-solid fa-tag text-amber-700 text-[10px]"></i><span>${q.topicName}</span>`;
-  document.getElementById('quiz-q-text').textContent = `${idx + 1}. ${q.q}`;
+
+  const multiBadge = q.multi
+    ? `<span class="multi-badge bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700"><i class="fa-solid fa-square-check text-[10px]"></i><span>${q.selectHint || `Chọn ${q.correctIndices.length} đáp án`}</span></span>`
+    : '';
+  document.getElementById('quiz-q-tag').innerHTML = `<i class="fa-solid fa-tag text-amber-700 text-[10px]"></i><span>${escapeHtml(q.topicName || 'Trắc nghiệm')}</span>${multiBadge ? ' ' + multiBadge : ''}`;
+  document.getElementById('quiz-q-text').innerHTML = escapeHtml(`${idx + 1}. ${q.q}`).replace(/\n/g, '<br>');
 
   const optionsContainer = document.getElementById('quiz-options');
   optionsContainer.innerHTML = '';
-  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   q.shuffledOptions.forEach((opt, optIdx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
+    const isSelected = q.multi ? Array.isArray(userChoice) && userChoice.includes(optIdx) : userChoice === optIdx;
+    const isCorrectOpt = q.multi ? q.correctIndices.includes(optIdx) : optIdx === q.correctIndex;
+
     let stateClass = 'border-cream-300 dark:border-stone-800 hover:border-ink-900 dark:hover:border-stone-600 bg-cream-50/70 dark:bg-stone-800/50 text-ink-900 dark:text-stone-100';
     let badgeClass = 'bg-white dark:bg-stone-800 border-cream-300 dark:border-stone-600 text-ink-900 dark:text-stone-200';
     let statusIcon = '';
 
-    if (userChoice !== null) {
-      if (selectedQuizMode === 'instant') {
-        if (optIdx === q.correctIndex) {
-          stateClass = 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-semibold';
-          badgeClass = 'bg-emerald-700 border-emerald-700 text-white';
-          statusIcon = '<i class="fa-solid fa-circle-check text-emerald-700 dark:text-emerald-400 ml-auto mt-1"></i>';
-        } else if (optIdx === userChoice) {
-          stateClass = 'border-red-600 bg-red-50 dark:bg-red-950/60 text-red-950 dark:text-red-200';
-          badgeClass = 'bg-red-600 border-red-600 text-white';
-          statusIcon = '<i class="fa-solid fa-circle-xmark text-red-600 dark:text-red-400 ml-auto mt-1"></i>';
-        } else {
-          stateClass = 'border-cream-200 dark:border-stone-800 opacity-55 text-ink-600 dark:text-stone-400';
-        }
-      } else if (optIdx === userChoice) {
-        stateClass = 'border-ink-900 dark:border-cream-100 bg-cream-100 dark:bg-stone-800 font-semibold text-ink-900 dark:text-white';
-        badgeClass = 'bg-ink-900 dark:bg-cream-100 border-ink-900 text-cream-50 dark:text-ink-900';
+    if (isRevealed) {
+      if (isCorrectOpt && isSelected) {
+        stateClass = 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-semibold';
+        badgeClass = 'bg-emerald-700 border-emerald-700 text-white';
+        statusIcon = '<i class="fa-solid fa-circle-check text-emerald-700 dark:text-emerald-400 ml-auto mt-1"></i>';
+      } else if (isCorrectOpt && !isSelected) {
+        stateClass = 'border-emerald-600 border-dashed bg-emerald-50/50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-300 font-semibold';
+        badgeClass = 'bg-emerald-600 border-emerald-600 text-white';
+        statusIcon = '<span class="ml-auto mt-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">Đáp án đúng</span>';
+      } else if (!isCorrectOpt && isSelected) {
+        stateClass = 'border-red-600 bg-red-50 dark:bg-red-950/60 text-red-950 dark:text-red-200';
+        badgeClass = 'bg-red-600 border-red-600 text-white';
+        statusIcon = '<i class="fa-solid fa-circle-xmark text-red-600 dark:text-red-400 ml-auto mt-1"></i>';
+      } else {
+        stateClass = 'border-cream-200 dark:border-stone-800 opacity-55 text-ink-600 dark:text-stone-400';
       }
+    } else if (isSelected) {
+      stateClass = 'border-ink-900 dark:border-cream-100 bg-cream-100 dark:bg-stone-800 font-semibold text-ink-900 dark:text-white';
+      badgeClass = 'bg-ink-900 dark:bg-cream-100 border-ink-900 text-cream-50 dark:text-ink-900';
+      if (q.multi) statusIcon = '<i class="fa-solid fa-check text-ink-900 dark:text-amber-300 ml-auto mt-1"></i>';
     }
 
+    const shapeClass = q.multi ? 'rounded-lg' : 'rounded-full';
     btn.className = `w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 text-sm leading-relaxed ${stateClass}`;
-    btn.innerHTML = `<span class="w-7 h-7 rounded-full border flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeClass}">${letters[optIdx] || optIdx + 1}</span><span class="flex-1">${opt.text}</span>${statusIcon}`;
+    btn.innerHTML = `<span class="w-7 h-7 ${shapeClass} border flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeClass}">${getOptionLabel(optIdx)}</span><span class="flex-1">${escapeHtml(opt.text)}</span>${statusIcon}`;
     btn.onclick = () => handleSelectOption(optIdx);
     optionsContainer.appendChild(btn);
   });
 
+  // For multi-select in instant mode, show "Kiểm tra đáp án" button
+  if (q.multi && selectedQuizMode === 'instant' && !isRevealed) {
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-40';
+    const pickedCount = Array.isArray(userChoice) ? userChoice.length : 0;
+    checkBtn.disabled = pickedCount === 0;
+    checkBtn.innerHTML = `<i class="fa-solid fa-check-double"></i><span>Kiểm tra đáp án (đã chọn ${pickedCount}/${q.correctIndices.length})</span>`;
+    checkBtn.onclick = () => {
+      currentQuiz.revealedMulti[idx] = true;
+      renderQuizQuestion();
+    };
+    optionsContainer.appendChild(checkBtn);
+  }
+
   const expBox = document.getElementById('quiz-explanation');
-  if (selectedQuizMode === 'instant' && userChoice !== null) {
+  if (isRevealed) {
     expBox.classList.remove('hidden');
-    document.getElementById('quiz-explanation-text').textContent = q.explain;
+    document.getElementById('quiz-explanation-text').textContent = q.explain || 'Không có giải thích bổ sung.';
   } else {
     expBox.classList.add('hidden');
   }
@@ -238,9 +354,22 @@ function renderQuizQuestion() {
 
 function handleSelectOption(optIdx) {
   const idx = currentQuiz.currentIndex;
-  if (selectedQuizMode === 'instant' && currentQuiz.userAnswers[idx] !== null) return;
-  currentQuiz.userAnswers[idx] = optIdx;
-  renderQuizQuestion();
+  const q = currentQuiz.questions[idx];
+  if (!q) return;
+
+  if (q.multi) {
+    if (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[idx]) return;
+    if (!Array.isArray(currentQuiz.userAnswers[idx])) currentQuiz.userAnswers[idx] = [];
+    const arr = currentQuiz.userAnswers[idx];
+    const pos = arr.indexOf(optIdx);
+    if (pos >= 0) arr.splice(pos, 1);
+    else arr.push(optIdx);
+    renderQuizQuestion();
+  } else {
+    if (selectedQuizMode === 'instant' && currentQuiz.userAnswers[idx] !== null) return;
+    currentQuiz.userAnswers[idx] = optIdx;
+    renderQuizQuestion();
+  }
 }
 
 function prevQuestion() { if (currentQuiz.currentIndex > 0) { currentQuiz.currentIndex--; renderQuizQuestion(); } }
@@ -251,10 +380,14 @@ function renderQuizPalette() {
   palette.innerHTML = '';
   currentQuiz.questions.forEach((q, i) => {
     const ans = currentQuiz.userAnswers[i];
+    const answered = isQuestionAnswered(q, ans);
+    const revealed = q.multi
+      ? (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[i])
+      : (selectedQuizMode === 'instant' && answered);
     let cls = 'bg-cream-100 dark:bg-stone-800 text-ink-600 dark:text-stone-300 border border-cream-300 dark:border-stone-700';
-    if (ans !== null) {
-      cls = selectedQuizMode === 'instant'
-        ? (ans === q.correctIndex ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600')
+    if (answered) {
+      cls = revealed
+        ? (isQuestionCorrect(q, ans) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600')
         : 'bg-ink-900 dark:bg-cream-100 text-cream-50 dark:text-ink-900 border-ink-900';
     }
     if (i === currentQuiz.currentIndex) cls += ' ring-2 ring-offset-1 ring-amber-600 dark:ring-offset-stone-900';
@@ -262,6 +395,7 @@ function renderQuizPalette() {
     b.type = 'button';
     b.className = `w-8 h-8 rounded-full text-xs font-bold tabular-nums transition ${cls}`;
     b.textContent = i + 1;
+    b.title = q.multi ? 'Câu chọn nhiều đáp án' : 'Câu chọn 1 đáp án';
     b.onclick = () => { currentQuiz.currentIndex = i; renderQuizQuestion(); };
     palette.appendChild(b);
   });
@@ -269,26 +403,27 @@ function renderQuizPalette() {
 
 function exitQuiz() {
   if (confirm('Bạn có chắc muốn thoát phiên làm bài hiện tại?')) {
-    clearInterval(currentQuiz.timerInterval);
+    if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
     resetQuizToSetup();
   }
 }
 
 function resetQuizToSetup() {
+  if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
   document.getElementById('quiz-active').classList.add('hidden');
   document.getElementById('quiz-result').classList.add('hidden');
   document.getElementById('quiz-setup').classList.remove('hidden');
 }
 
 function finishQuizSession() {
-  clearInterval(currentQuiz.timerInterval);
+  if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
   let correctCount = 0;
   const reviewList = document.getElementById('quiz-review-list');
   reviewList.innerHTML = '';
 
   currentQuiz.questions.forEach((q, i) => {
     const userAns = currentQuiz.userAnswers[i];
-    const isRight = userAns === q.correctIndex;
+    const isRight = isQuestionCorrect(q, userAns);
     if (isRight) {
       correctCount++;
       appState.wrongQuestionIds = appState.wrongQuestionIds.filter(id => id !== q.id);
@@ -300,19 +435,31 @@ function finishQuizSession() {
       if (isRight) appState.topicStats[q.topic].correct += 1;
     }
 
-    const userText = userAns !== null ? q.shuffledOptions[userAns].text : 'Chưa chọn đáp án';
-    const correctText = q.shuffledOptions[q.correctIndex].text;
+    let userText = 'Chưa chọn đáp án';
+    let correctText = '';
+    if (q.multi) {
+      userText = (Array.isArray(userAns) && userAns.length > 0)
+        ? userAns.map(idx => q.shuffledOptions[idx]?.text ?? '').filter(Boolean).join(' | ')
+        : 'Chưa chọn đáp án';
+      correctText = q.correctIndices.map(idx => q.shuffledOptions[idx]?.text ?? '').filter(Boolean).join(' | ');
+    } else {
+      userText = (userAns !== null && userAns !== undefined && q.shuffledOptions[userAns])
+        ? q.shuffledOptions[userAns].text
+        : 'Chưa chọn đáp án';
+      correctText = q.shuffledOptions[q.correctIndex]?.text ?? 'Không có đáp án hợp lệ';
+    }
+
     const item = document.createElement('div');
     item.className = `p-5 rounded-2xl border bg-white dark:bg-stone-900 ${isRight ? 'border-emerald-200 dark:border-emerald-900/70' : 'border-red-200 dark:border-red-900/70'}`;
     item.innerHTML = `
       <div class="flex items-start justify-between gap-3 mb-2">
-        <span class="font-bold text-sm text-ink-900 dark:text-cream-50 leading-snug">Câu ${i + 1}: ${q.q}</span>
+        <span class="font-bold text-sm text-ink-900 dark:text-cream-50 leading-snug">Câu ${i + 1}${q.multi ? ' [Chọn nhiều]' : ''}: ${escapeHtml(q.q)}</span>
         <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold shrink-0 ${isRight ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'}"><i class="fa-solid ${isRight ? 'fa-check' : 'fa-xmark'}"></i><span>${isRight ? 'Đúng' : 'Sai'}</span></span>
       </div>
       <div class="text-xs space-y-1.5 text-ink-600 dark:text-stone-300">
-        <div>• Bạn chọn: <strong class="${isRight ? 'text-emerald-800 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${userText}</strong></div>
-        ${!isRight ? `<div>• Đáp án đúng: <strong class="text-emerald-800 dark:text-emerald-400">${correctText}</strong></div>` : ''}
-        <div class="pt-1 text-ink-400 dark:text-stone-400">${q.explain}</div>
+        <div>• Bạn chọn: <strong class="${isRight ? 'text-emerald-800 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${escapeHtml(userText)}</strong></div>
+        ${!isRight ? `<div>• Đáp án đúng: <strong class="text-emerald-800 dark:text-emerald-400">${escapeHtml(correctText)}</strong></div>` : ''}
+        <div class="pt-1 text-ink-400 dark:text-stone-400">${escapeHtml(q.explain || '')}</div>
       </div>`;
     reviewList.appendChild(item);
   });
@@ -363,7 +510,7 @@ function getEssaySvg(key) {
   }
   if (key === 'playfair') {
     return `
-      <svg viewBox="0 0 560 112" class="w-full h-auto rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 p-2" role="img" aria-label="Ma trận Playfair DUYTAN">
+      <svg viewBox="0 0 560 120" class="w-full h-auto rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 p-2" role="img" aria-label="Ma trận Playfair DUYTAN">
         <text x="16" y="18" font-size="10" font-weight="700" fill="#78716c" font-family="Plus Jakarta Sans, sans-serif">MA TRẬN PLAYFAIR 5×5 (KEY: DUYTAN, GỘP I/J)</text>
         <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">
           <rect x="20" y="28" width="44" height="15" rx="3" fill="#1C1B19"/><text x="42" y="39" fill="#FBBF24">D</text>
@@ -422,7 +569,7 @@ function getEssaySvg(key) {
   }
   if (key === 'model') {
     return `
-      <svg viewBox="0 0 560 112" class="w-full h-auto rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 p-2" role="img" aria-label="Mô hình hệ mật đối xứng">
+      <svg viewBox="0 0 560 118" class="w-full h-auto rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 p-2" role="img" aria-label="Mô hình hệ mật đối xứng">
         <defs><marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/></marker></defs>
         <rect x="20" y="34" width="76" height="38" rx="8" fill="#1C1B19"/><text x="58" y="57" text-anchor="middle" font-size="10" font-weight="700" fill="#FBBF24" font-family="Plus Jakarta Sans, sans-serif">Sender (P)</text>
         <line x1="98" y1="53" x2="122" y2="53" stroke="#b45309" stroke-width="2" marker-end="url(#arr-m)"/>
@@ -440,7 +587,7 @@ function getEssaySvg(key) {
   return '';
 }
 
-// ==================== TAB 3: SHORT ANSWERS ====================
+// ==================== TAB 3: SHORT ANSWERS (WITH RELATED & PREDICTIONS) ====================
 let selectedShortFilter = 'all';
 let revealedShortIds = new Set();
 
@@ -484,7 +631,7 @@ function renderShortEssays() {
   const qInput = (document.getElementById('short-essay-search')?.value || '').trim().toLowerCase();
   const filtered = SHORT_ESSAY_DATA.filter(item => {
     const matchTopic = selectedShortFilter === 'all' || item.topic === selectedShortFilter;
-    const matchSearch = !qInput || item.question.toLowerCase().includes(qInput) || item.answer.toLowerCase().includes(qInput) || item.numLabel.toLowerCase().includes(qInput);
+    const matchSearch = !qInput || item.question.toLowerCase().includes(qInput) || item.answer.toLowerCase().includes(qInput) || item.numLabel.toLowerCase().includes(qInput) || (item.related || '').toLowerCase().includes(qInput);
     return matchTopic && matchSearch;
   });
 
@@ -498,6 +645,7 @@ function renderShortEssays() {
     const isOpen = revealedShortIds.has(item.id);
     const isMastered = appState.shortEssayMastered.includes(item.id);
     const draft = appState.shortEssayDrafts[item.id] || '';
+    const variantsHtml = (item.variants || []).map(v => `<li>${escapeHtml(v)}</li>`).join('');
     return `
       <article class="bg-white dark:bg-stone-900 rounded-[22px] border ${isMastered ? 'border-emerald-300/90 dark:border-emerald-800/80' : 'border-cream-300/90 dark:border-stone-800'} p-5 sm:p-6 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -507,15 +655,188 @@ function renderShortEssays() {
           </div>
           <button type="button" onclick="toggleShortMastered(${item.id})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${isMastered ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-cream-100 dark:bg-stone-800 text-ink-600 dark:text-stone-300 hover:bg-cream-200'}"><i class="fa-${isMastered ? 'solid fa-circle-check text-emerald-700' : 'regular fa-circle'}"></i><span>${isMastered ? 'Đã thuộc' : 'Đánh dấu thuộc'}</span></button>
         </div>
-        <h3 class="font-bold text-sm sm:text-base text-ink-900 dark:text-cream-50 leading-relaxed">${item.question}</h3>
+        <h3 class="font-bold text-sm sm:text-base text-ink-900 dark:text-cream-50 leading-relaxed">${escapeHtml(item.question)}</h3>
         <textarea oninput="saveShortDraft(${item.id}, this.value)" placeholder="Nhập câu trả lời của bạn vào đây... (Gợi ý: ${escapeHtml(item.hint)})" class="draft-textarea rounded-2xl border border-cream-300 dark:border-stone-700 bg-cream-50/70 dark:bg-stone-800/60 text-ink-900 dark:text-cream-50 px-4 py-3 text-sm leading-relaxed">${escapeHtml(draft)}</textarea>
-        <button type="button" onclick="toggleShortAnswer(${item.id})" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${isOpen ? 'bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300 dark:border-amber-700' : 'bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:text-ink-900 text-cream-50'}"><i class="fa-regular ${isOpen ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${isOpen ? 'Ẩn đáp án & lời giải' : 'Xem đáp án & lời giải'}</span></button>
-        ${isOpen ? `<div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/70 space-y-2 text-sm"><div><span class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Đáp án chuẩn:</span> <span class="font-semibold text-ink-900 dark:text-cream-50">${item.answer}</span></div></div>` : ''}
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="toggleShortAnswer(${item.id})" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${isOpen ? 'bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300 dark:border-amber-700' : 'bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:text-ink-900 text-cream-50'}"><i class="fa-regular ${isOpen ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${isOpen ? 'Ẩn đáp án & mở rộng' : 'Xem đáp án & biến thể thi'}</span></button>
+        </div>
+        ${isOpen ? `
+          <div class="space-y-2.5">
+            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/70 text-sm">
+              <span class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Đáp án chuẩn:</span>
+              <span class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(item.answer)}</span>
+            </div>
+            ${item.related ? `
+            <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/60 text-xs sm:text-sm space-y-2">
+              <div class="font-bold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-brain mr-1"></i>Kiến thức liên quan &amp; Biến thể có thể ra thi:</div>
+              <p class="text-ink-700 dark:text-stone-300 leading-relaxed">${escapeHtml(item.related)}</p>
+              ${variantsHtml ? `<ul class="list-disc pl-5 text-ink-600 dark:text-stone-300 space-y-1 text-xs">${variantsHtml}</ul>` : ''}
+            </div>` : ''}
+          </div>` : ''}
       </article>`;
   }).join('');
 }
 
-// ==================== TAB 4: ESSAY GUIDES ====================
+function renderSolutionVisual(id) {
+  if (id === 'playfair') {
+    const grid = [
+      ['D', 'U', 'Y', 'T', 'A'],
+      ['N', 'B', 'C', 'E', 'F'],
+      ['G', 'H', 'I/J', 'K', 'L'],
+      ['M', 'O', 'P', 'Q', 'R'],
+      ['S', 'V', 'W', 'X', 'Z']
+    ];
+    const keySet = new Set(['D', 'U', 'Y', 'T', 'A', 'N']);
+    const matrixRows = grid.map((row, r) => `
+      <tr>
+        <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 px-2 py-1">H${r}</th>
+        ${row.map(cell => {
+          const isKey = keySet.has(cell);
+          const isIJ = cell === 'I/J';
+          const cls = isKey
+            ? 'bg-ink-900 text-amber-300 dark:bg-amber-400 dark:text-ink-900 font-extrabold'
+            : (isIJ ? 'bg-emerald-700 text-white font-bold' : 'bg-white dark:bg-stone-900 text-ink-900 dark:text-stone-100 font-semibold');
+          return `<td class="border border-emerald-300/70 dark:border-stone-700 text-center font-mono text-xs px-2.5 py-1.5 ${cls}">${cell}</td>`;
+        }).join('')}
+      </tr>`).join('');
+
+    const pairs = [
+      ['DU', 'H0,C0 & H0,C1', 'Cùng hàng → dịch phải', 'UY'],
+      ['YT', 'H0,C2 & H0,C3', 'Cùng hàng → dịch phải', 'TA'],
+      ['AN', 'H0,C4 & H1,C0', 'Hình chữ nhật', 'DF'],
+      ['UN', 'H0,C1 & H1,C0', 'Hình chữ nhật', 'DB'],
+      ['IV', 'H2,C2 & H4,C1', 'Hình chữ nhật', 'HW'],
+      ['ER', 'H1,C3 & H3,C4', 'Hình chữ nhật', 'FQ'],
+      ['SI', 'H4,C0 & H2,C2', 'Hình chữ nhật', 'WG'],
+      ['TY', 'H0,C3 & H0,C2', 'Cùng hàng → dịch phải', 'AT']
+    ];
+    const pairRows = pairs.map(([p, coord, rule, out]) => `
+      <tr class="border-b border-emerald-200/60 dark:border-stone-700/70">
+        <td class="px-2.5 py-1 font-mono font-bold text-ink-900 dark:text-amber-300">${p}</td>
+        <td class="px-2.5 py-1 font-mono text-[11px] text-ink-600 dark:text-stone-300">${coord}</td>
+        <td class="px-2.5 py-1 text-[11px] text-ink-600 dark:text-stone-300">${rule}</td>
+        <td class="px-2.5 py-1 font-mono font-bold text-emerald-800 dark:text-emerald-300">${out}</td>
+      </tr>`).join('');
+
+    return `
+      <div class="mt-3 pt-3 border-t border-emerald-200/80 dark:border-emerald-900/70 grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-4 items-start">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-1.5">Ma trận khóa 5×5 (DUYTAN)</div>
+          <table class="border-collapse rounded-lg overflow-hidden shadow-sm">
+            <thead>
+              <tr>
+                <th></th>
+                <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 pb-1">C0</th>
+                <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 pb-1">C1</th>
+                <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 pb-1">C2</th>
+                <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 pb-1">C3</th>
+                <th class="text-[10px] font-mono text-ink-400 dark:text-stone-400 pb-1">C4</th>
+              </tr>
+            </thead>
+            <tbody>${matrixRows}</tbody>
+          </table>
+        </div>
+        <div class="overflow-x-auto">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-1.5">Bảng ánh xạ từng cặp ký tự</div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-emerald-300 dark:border-emerald-800 text-[10px] uppercase text-emerald-900 dark:text-emerald-300">
+                <th class="px-2.5 py-1">Cặp rõ</th>
+                <th class="px-2.5 py-1">Tọa độ</th>
+                <th class="px-2.5 py-1">Quy tắc</th>
+                <th class="px-2.5 py-1">Cặp mã</th>
+              </tr>
+            </thead>
+            <tbody>${pairRows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (id === 'caesar') {
+    const plain = 'DUYTANUNIVERSITY';
+    const cells = plain.split('').map(ch => {
+      const p = ch.charCodeAt(0) - 65;
+      const c = (p + 7) % 26;
+      return { ch, p, c, out: String.fromCharCode(65 + c) };
+    });
+    return `
+      <div class="mt-3 pt-3 border-t border-emerald-200/80 dark:border-emerald-900/70 overflow-x-auto">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-1.5">Bảng dịch chuyển từng ký tự (k = 7, mod 26)</div>
+        <table class="border-collapse text-center font-mono text-[11px] min-w-[540px] w-full">
+          <tbody>
+            <tr class="bg-ink-900 text-amber-300">
+              <th class="px-2 py-1 text-left font-sans text-[10px] border border-stone-700">Bản rõ</th>
+              ${cells.map(x => `<td class="px-1.5 py-1 border border-stone-700 font-bold">${x.ch}</td>`).join('')}
+            </tr>
+            <tr class="bg-white dark:bg-stone-900 text-ink-600 dark:text-stone-300">
+              <th class="px-2 py-1 text-left font-sans text-[10px] border border-emerald-200 dark:border-stone-700">Chỉ số p</th>
+              ${cells.map(x => `<td class="px-1.5 py-1 border border-emerald-200 dark:border-stone-700">${x.p}</td>`).join('')}
+            </tr>
+            <tr class="bg-amber-50/70 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200">
+              <th class="px-2 py-1 text-left font-sans text-[10px] border border-emerald-200 dark:border-stone-700">(p+7)%26</th>
+              ${cells.map(x => `<td class="px-1.5 py-1 border border-emerald-200 dark:border-stone-700">${x.c}</td>`).join('')}
+            </tr>
+            <tr class="bg-emerald-700 text-white font-bold">
+              <th class="px-2 py-1 text-left font-sans text-[10px] border border-emerald-800">Bản mã C</th>
+              ${cells.map(x => `<td class="px-1.5 py-1 border border-emerald-800">${x.out}</td>`).join('')}
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  if (id === 'rsa') {
+    return `
+      <div class="mt-3 pt-3 border-t border-emerald-200/80 dark:border-emerald-900/70 overflow-x-auto">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 mb-1.5">Bảng tính nhanh RSA (p=3, q=17, M=14)</div>
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-emerald-300 dark:border-emerald-800 text-[10px] uppercase text-emerald-900 dark:text-emerald-300">
+              <th class="px-2.5 py-1.5">Bước</th>
+              <th class="px-2.5 py-1.5">Công thức</th>
+              <th class="px-2.5 py-1.5">Kết quả</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono text-[11px]">
+            <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1.5 font-sans font-semibold">1. Tính n</td><td class="px-2.5 py-1.5">p × q = 3 × 17</td><td class="px-2.5 py-1.5 font-bold text-emerald-800 dark:text-emerald-300">n = 51</td></tr>
+            <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1.5 font-sans font-semibold">2. Tính φ(n)</td><td class="px-2.5 py-1.5">(p−1)(q−1) = 2 × 16</td><td class="px-2.5 py-1.5 font-bold text-emerald-800 dark:text-emerald-300">φ(n) = 32</td></tr>
+            <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1.5 font-sans font-semibold">3. Chọn e, tìm d</td><td class="px-2.5 py-1.5">gcd(3,32)=1; 3×11 = 33 ≡ 1 (mod 32)</td><td class="px-2.5 py-1.5 font-bold text-emerald-800 dark:text-emerald-300">e = 3, d = 11</td></tr>
+            <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1.5 font-sans font-semibold">4. Mã hóa C</td><td class="px-2.5 py-1.5">14³ mod 51 = (196 mod 51)×14 mod 51 = 43×14 mod 51</td><td class="px-2.5 py-1.5 font-bold text-amber-800 dark:text-amber-300">C = 41</td></tr>
+            <tr><td class="px-2.5 py-1.5 font-sans font-semibold">5. Giải mã M</td><td class="px-2.5 py-1.5">41¹¹ mod 51 ≡ (−10)¹¹ ≡ 16×(−2)×(−10) = 320 mod 51</td><td class="px-2.5 py-1.5 font-bold text-emerald-800 dark:text-emerald-300">M = 14 ✓</td></tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  if (id === 'model') {
+    return `
+      <div class="mt-3 pt-3 border-t border-emerald-200/80 dark:border-emerald-900/70 space-y-2.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300">Tóm tắt 5 thành phần (P, C, K, E, D)</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-emerald-300 dark:border-emerald-800 text-[10px] uppercase text-emerald-900 dark:text-emerald-300">
+                <th class="px-2.5 py-1">Ký hiệu</th>
+                <th class="px-2.5 py-1">Tên tiếng Anh</th>
+                <th class="px-2.5 py-1">Ý nghĩa</th>
+              </tr>
+            </thead>
+            <tbody class="text-[11px]">
+              <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1 font-mono font-bold">P</td><td class="px-2.5 py-1">Plaintext Space</td><td class="px-2.5 py-1">Tập hữu hạn các thông điệp bản rõ đầu vào.</td></tr>
+              <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1 font-mono font-bold">C</td><td class="px-2.5 py-1">Ciphertext Space</td><td class="px-2.5 py-1">Tập hữu hạn các bản mã đầu ra sau mã hóa.</td></tr>
+              <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1 font-mono font-bold">K</td><td class="px-2.5 py-1">Key Space</td><td class="px-2.5 py-1">Tập hữu hạn các khóa điều khiển E và D.</td></tr>
+              <tr class="border-b border-emerald-200/60 dark:border-stone-700/70"><td class="px-2.5 py-1 font-mono font-bold">E</td><td class="px-2.5 py-1">Encryption Family</td><td class="px-2.5 py-1">Họ hàm mã hóa Ek: P → C.</td></tr>
+              <tr><td class="px-2.5 py-1 font-mono font-bold">D</td><td class="px-2.5 py-1">Decryption Family</td><td class="px-2.5 py-1">Họ hàm giải mã Dk': C → P sao cho Dk'(Ek(x)) = x.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+  return '';
+}
+
+// ==================== TAB 4: ESSAY GUIDES (WITH FULL PROMPT + SOLUTION + RELATED & PREDICTIONS) ====================
 let selectedEssayFilter = 'all';
 let revealedEssayPracticeIds = new Set();
 
@@ -568,24 +889,41 @@ function renderEssayGuides() {
 
         <div class="space-y-2.5">
           <div class="text-[11px] font-bold uppercase tracking-wider text-ink-400">Note cần nhớ &amp; Các bước làm gọn</div>
-          <ul class="space-y-2">${item.steps.map((s, i) => `<li class="flex items-start gap-2.5 text-sm text-ink-600 dark:text-stone-300 leading-relaxed"><span class="w-5 h-5 rounded-full bg-ink-900 dark:bg-amber-400 text-cream-50 dark:text-ink-900 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span><span>${s}</span></li>`).join('')}</ul>
+          <ul class="space-y-2">${item.steps.map((s, i) => `<li class="flex items-start gap-2.5 text-sm text-ink-600 dark:text-stone-300 leading-relaxed"><span class="w-5 h-5 rounded-full bg-ink-900 dark:bg-amber-400 text-cream-50 dark:text-ink-900 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span><span>${escapeHtml(s)}</span></li>`).join('')}</ul>
         </div>
 
-        <div class="px-4 py-2.5 rounded-xl bg-amber-50/70 dark:bg-stone-800/70 border border-amber-200/70 dark:border-stone-700 text-xs text-ink-600 dark:text-stone-300"><strong class="text-amber-900 dark:text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i>Mẹo kiểm tra:</strong> ${item.tip}</div>
+        <div class="px-4 py-2.5 rounded-xl bg-amber-50/70 dark:bg-stone-800/70 border border-amber-200/70 dark:border-stone-700 text-xs text-ink-600 dark:text-stone-300"><strong class="text-amber-900 dark:text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i>Mẹo kiểm tra:</strong> ${escapeHtml(item.tip)}</div>
+
+        <details class="prediction-box rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-sky-950/25 p-4 group" open>
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
+            <span><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Kiến thức liên quan &amp; Dự đoán biến thể đề thi</span>
+            <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-sky-200/70 dark:border-sky-900/50 space-y-3 text-xs sm:text-sm">
+            <div>
+              <div class="font-bold text-ink-900 dark:text-cream-50 mb-1">Kiến thức mở rộng cần nắm:</div>
+              <ul class="list-disc pl-5 text-ink-700 dark:text-stone-300 space-y-1">${(item.relatedKnowledge || []).map(k => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
+            </div>
+            <div>
+              <div class="font-bold text-sky-900 dark:text-sky-300 mb-1">Đề thi có thể đổi kiểu hỏi như sau:</div>
+              <ul class="list-disc pl-5 text-ink-700 dark:text-stone-300 space-y-1">${(item.examPredictions || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </details>
 
         <div class="p-4 sm:p-5 rounded-2xl bg-cream-50 dark:bg-stone-800/50 border border-cream-300/80 dark:border-stone-700 space-y-3">
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-pen-ruler"></i><span>Bài giải ví dụ &amp; Làm thử (${item.num})</span></div>
-          <p class="text-xs sm:text-sm text-ink-900 dark:text-cream-50 font-medium leading-relaxed">${item.practice.prompt}</p>
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"><i class="fa-solid fa-pen-ruler"></i><span>Đề gốc &amp; Lời giải chi tiết (${item.num})</span></div>
+          <p class="text-xs sm:text-sm text-ink-900 dark:text-cream-50 font-medium leading-relaxed whitespace-pre-line">${escapeHtml(item.practice.prompt)}</p>
           <textarea oninput="saveEssayPracticeDraft('${item.id}', this.value)" placeholder="Nháp các bước tính và kết quả cuối cùng của bạn tại đây..." class="draft-textarea rounded-xl border border-cream-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-ink-900 dark:text-cream-50 px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed">${escapeHtml(draft)}</textarea>
-          <button type="button" onclick="toggleEssayPractice('${item.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${isPracOpen ? 'bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300' : 'bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:text-ink-900 text-cream-50'}"><i class="fa-regular ${isPracOpen ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${isPracOpen ? 'Ẩn lời giải mẫu' : 'Xem lời giải & đối chiếu'}</span></button>
-          ${isPracOpen ? `<div class="p-3.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs sm:text-sm space-y-1.5"><div class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check mr-1"></i>Đáp số: ${item.practice.answer}</div><ul class="list-disc pl-5 text-ink-600 dark:text-stone-300 space-y-1">${item.practice.steps.map(st => `<li>${st}</li>`).join('')}</ul></div>` : ''}
+          <button type="button" onclick="toggleEssayPractice('${item.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${isPracOpen ? 'bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300' : 'bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:text-ink-900 text-cream-50'}"><i class="fa-regular ${isPracOpen ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${isPracOpen ? 'Ẩn lời giải chi tiết' : 'Xem lời giải chi tiết & đối chiếu'}</span></button>
+          ${isPracOpen ? `<div class="p-3.5 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs sm:text-sm space-y-1.5"><div class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check mr-1"></i>Đáp số: ${escapeHtml(item.practice.answer)}</div><ul class="list-disc pl-5 text-ink-600 dark:text-stone-300 space-y-1">${item.practice.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}</ul>${renderSolutionVisual(item.id)}</div>` : ''}
         </div>
       </article>`;
   }).join('');
 
   const solContainer = document.getElementById('all-essay-solutions-list');
   if (solContainer) {
-    solContainer.innerHTML = ALL_ESSAY_SOLUTIONS.map(sol => `<div class="p-3.5 rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 text-xs space-y-1"><div class="font-bold text-ink-900 dark:text-amber-200">${sol.title}</div><div class="text-ink-600 dark:text-stone-300 leading-relaxed font-mono text-[11px]">${sol.result}</div></div>`).join('');
+    solContainer.innerHTML = ALL_ESSAY_SOLUTIONS.map(sol => `<div class="p-3.5 rounded-xl bg-cream-50 dark:bg-stone-800/60 border border-cream-200 dark:border-stone-700 text-xs space-y-1"><div class="font-bold text-ink-900 dark:text-amber-200">${escapeHtml(sol.title)}</div><div class="text-ink-600 dark:text-stone-300 leading-relaxed font-mono text-[11px]">${escapeHtml(sol.result)}</div></div>`).join('');
   }
 }
 
@@ -593,7 +931,10 @@ function renderEssayGuides() {
 function updateDashboardAndStats() {
   document.getElementById('dash-sessions') && (document.getElementById('dash-sessions').textContent = appState.sessions.length);
   document.getElementById('dash-wrong') && (document.getElementById('dash-wrong').textContent = appState.wrongQuestionIds.length);
-  document.getElementById('wrong-count-opt') && (document.getElementById('wrong-count-opt').textContent = appState.wrongQuestionIds.length);
+  const wrongOpt = document.querySelector('#quiz-topic option[value="wrong"]');
+  if (wrongOpt) {
+    wrongOpt.textContent = `Ôn lại các câu từng làm sai (${appState.wrongQuestionIds.length} câu)`;
+  }
 
   const seCount = `${appState.shortEssayMastered.length}/${SHORT_ESSAY_DATA.length}`;
   document.getElementById('dash-short-essay') && (document.getElementById('dash-short-essay').textContent = seCount);
