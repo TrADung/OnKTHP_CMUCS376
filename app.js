@@ -228,7 +228,11 @@ function startQuizSession() {
     const validCorrect = normalizeCorrectIndices(q, opts.length);
     const isMulti = Boolean(q.multi) || validCorrect.length > 1;
     const correctSet = new Set(validCorrect);
-    const indexedOptions = opts.map((text, idx) => ({ text: String(text), isCorrect: correctSet.has(idx) }));
+    const indexedOptions = opts.map((text, idx) => ({
+      text: String(text),
+      textVi: (Array.isArray(q.optionsVi) && q.optionsVi[idx]) ? String(q.optionsVi[idx]) : '',
+      isCorrect: correctSet.has(idx)
+    }));
     const shuffledOpts = shuffleArray(indexedOptions);
 
     if (isMulti) {
@@ -339,7 +343,22 @@ function renderQuizQuestion() {
     ? `<span class="multi-badge bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700"><i class="fa-solid fa-square-check text-[10px]"></i><span>${q.selectHint || `Chọn ${q.correctIndices.length} đáp án`}</span></span>`
     : '';
   document.getElementById('quiz-q-tag').innerHTML = `<i class="fa-solid fa-tag text-amber-600 text-[10px]"></i><span>${escapeHtml(q.topicName || 'Trắc nghiệm')}</span>${multiBadge ? ' ' + multiBadge : ''}`;
-  document.getElementById('quiz-q-text').innerHTML = escapeHtml(`${idx + 1}. ${q.q}`).replace(/\n/g, '<br>');
+  const viOptionsHtml = q.shuffledOptions
+    .map((o, i) => `<div><strong>${getOptionLabel(i)}.</strong> ${escapeHtml(o.textVi || o.text)}</div>`)
+    .join('');
+  const viBoxHtml = q.qVi ? `
+    <details class="mt-3 mb-4 rounded-xl border border-cream-300/80 dark:border-stone-700 bg-cream-50/70 dark:bg-stone-800/40 px-3.5 py-2 group">
+      <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold text-ink-600 dark:text-stone-300 select-none">
+        <span><i class="fa-solid fa-language text-amber-600 mr-1.5"></i>Bản dịch tiếng Việt</span>
+        <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-open:rotate-180"></i>
+      </summary>
+      <div class="mt-2 pt-2 border-t border-cream-200 dark:border-stone-700/80 text-xs sm:text-sm text-ink-700 dark:text-stone-300 space-y-2 leading-relaxed">
+        <div class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(q.qVi)}</div>
+        <div class="space-y-1 pl-1 text-xs text-ink-600 dark:text-stone-300">${viOptionsHtml}</div>
+      </div>
+    </details>` : '';
+  document.getElementById('quiz-q-text').innerHTML =
+    escapeHtml(`${idx + 1}. ${q.q}`).replace(/\n/g, '<br>') + viBoxHtml;
 
   const optionsContainer = document.getElementById('quiz-options');
   optionsContainer.innerHTML = '';
@@ -843,7 +862,10 @@ function renderShortEssays() {
     const isOpen = revealedShortIds.has(item.id);
     const isMastered = appState.shortEssayMastered.includes(item.id);
     const draft = appState.shortEssayDrafts[item.id] || '';
-    const variantsHtml = (item.variants || []).map(v => `<li>${escapeHtml(v)}</li>`).join('');
+    const variantsHtml = (item.variants || []).map((v, viIdx) => {
+      const vVi = (item.variantsVi && item.variantsVi[viIdx]) ? `<div class="text-amber-900/85 dark:text-amber-200/85 mt-0.5"><span class="font-semibold">→ VI:</span> ${escapeHtml(item.variantsVi[viIdx])}</div>` : '';
+      return `<li><div class="font-medium text-ink-800 dark:text-stone-100">${escapeHtml(v)}</div>${vVi}</li>`;
+    }).join('');
     return `
       <article class="bg-white dark:bg-stone-900 rounded-[22px] border ${isMastered ? 'border-emerald-300/90 dark:border-emerald-800/80' : 'border-cream-300/90 dark:border-stone-800'} p-5 sm:p-6 shadow-sm space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -854,21 +876,39 @@ function renderShortEssays() {
           <button type="button" onclick="toggleShortMastered(${item.id})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${isMastered ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-cream-100 dark:bg-stone-800 text-ink-600 dark:text-stone-300 hover:bg-cream-200'}"><i class="fa-${isMastered ? 'solid fa-circle-check text-emerald-700' : 'regular fa-circle'}"></i><span>${isMastered ? 'Đã thuộc' : 'Đánh dấu thuộc'}</span></button>
         </div>
         <h3 class="font-bold text-sm sm:text-base text-ink-900 dark:text-cream-50 leading-relaxed">${escapeHtml(item.question)}</h3>
+        ${item.questionVi ? `
+          <details class="rounded-xl border border-cream-300/80 dark:border-stone-700 bg-cream-50/70 dark:bg-stone-800/40 px-3.5 py-2 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold text-ink-600 dark:text-stone-300 select-none">
+              <span><i class="fa-solid fa-language text-amber-600 mr-1.5"></i>Bản dịch tiếng Việt</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200 group-open:rotate-180"></i>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-cream-200 dark:border-stone-700/80 text-xs sm:text-sm text-ink-700 dark:text-stone-300 leading-relaxed space-y-1.5">
+              <div class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(item.questionVi)}</div>
+              ${isOpen && item.answerVi ? `<div class="text-xs text-emerald-800 dark:text-emerald-300"><strong>Đáp án (VI):</strong> ${escapeHtml(item.answerVi)}</div>` : ''}
+            </div>
+          </details>` : ''}
         <textarea oninput="saveShortDraft(${item.id}, this.value)" placeholder="Nhập câu trả lời của bạn vào đây... (Gợi ý: ${escapeHtml(item.hint)})" class="draft-textarea rounded-2xl border border-cream-300 dark:border-stone-700 bg-cream-50/70 dark:bg-stone-800/60 text-ink-900 dark:text-cream-50 px-4 py-3 text-sm leading-relaxed">${escapeHtml(draft)}</textarea>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="toggleShortAnswer(${item.id})" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition ${isOpen ? 'bg-amber-100 text-amber-950 dark:bg-amber-900/50 dark:text-amber-200 border border-amber-300 dark:border-amber-700' : 'bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:text-ink-900 text-cream-50'}"><i class="fa-regular ${isOpen ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${isOpen ? 'Ẩn đáp án & mở rộng' : 'Xem đáp án & biến thể thi'}</span></button>
         </div>
         ${isOpen ? `
           <div class="space-y-2.5">
-            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/70 text-sm">
-              <span class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Đáp án chuẩn:</span>
-              <span class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(item.answer)}</span>
+            <div class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/70 text-sm space-y-2">
+              <div>
+                <span class="font-bold text-emerald-900 dark:text-emerald-300"><i class="fa-solid fa-check-double mr-1"></i>Đáp án chuẩn (EN):</span>
+                <span class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(item.answer)}</span>
+              </div>
+              ${item.answerVi ? `
+              <div class="pt-2 border-t border-emerald-200/70 dark:border-emerald-800/70 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                <span class="font-bold"><i class="fa-solid fa-language mr-1"></i>Dịch tiếng Việt:</span>
+                <span>${escapeHtml(item.answerVi)}</span>
+              </div>` : ''}
             </div>
             ${item.related ? `
             <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/60 text-xs sm:text-sm space-y-2">
-              <div class="font-bold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-brain mr-1"></i>Kiến thức liên quan &amp; Biến thể có thể ra thi:</div>
+              <div class="font-bold text-amber-900 dark:text-amber-300"><i class="fa-solid fa-brain mr-1"></i>Kiến thức liên quan &amp; Biến thể có thể ra thi (Song ngữ Anh – Việt):</div>
               <p class="text-ink-700 dark:text-stone-300 leading-relaxed">${escapeHtml(item.related)}</p>
-              ${variantsHtml ? `<ul class="list-disc pl-5 text-ink-600 dark:text-stone-300 space-y-1 text-xs">${variantsHtml}</ul>` : ''}
+              ${variantsHtml ? `<ul class="list-disc pl-5 text-ink-600 dark:text-stone-300 space-y-1.5 text-xs">${variantsHtml}</ul>` : ''}
             </div>` : ''}
           </div>` : ''}
       </article>`;
@@ -1092,9 +1132,29 @@ function renderEssayGuides() {
 
         <div class="px-4 py-2.5 rounded-xl bg-amber-50/70 dark:bg-stone-800/70 border border-amber-200/70 dark:border-stone-700 text-xs text-ink-600 dark:text-stone-300"><strong class="text-amber-900 dark:text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i>Mẹo kiểm tra:</strong> ${escapeHtml(item.tip)}</div>
 
+        ${(item.theoryQA && item.theoryQA.length) ? `
+        <details class="rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/55 dark:bg-amber-950/20 p-4 group" open>
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+            <span><i class="fa-solid fa-book-open mr-1.5"></i>Câu hỏi Lý thuyết &amp; Bài tập theo đề cương (Song ngữ Anh – Việt)</span>
+            <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-amber-200/80 dark:border-amber-800/60 space-y-3">
+            ${item.theoryQA.map(tq => `
+              <div class="p-3.5 rounded-xl bg-white/90 dark:bg-stone-900/90 border border-amber-200/70 dark:border-stone-700 space-y-2 text-xs sm:text-sm">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-ink-900 dark:bg-amber-400 text-cream-50 dark:text-ink-900 text-[10px] font-bold">${escapeHtml(tq.label)}</div>
+                <div class="font-bold text-ink-900 dark:text-cream-50 leading-relaxed">${escapeHtml(tq.qEn)}</div>
+                <div class="text-xs italic text-ink-500 dark:text-stone-400 leading-relaxed">→ ${escapeHtml(tq.qVi)}</div>
+                <div class="pt-2 border-t border-cream-200 dark:border-stone-800 space-y-1.5">
+                  <div class="text-ink-800 dark:text-stone-200 leading-relaxed"><strong class="text-emerald-800 dark:text-emerald-400">EN:</strong> ${escapeHtml(tq.aEn)}</div>
+                  <div class="text-emerald-900 dark:text-emerald-300 leading-relaxed"><strong>VI:</strong> ${escapeHtml(tq.aVi)}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </details>` : ''}
+
         <details class="prediction-box rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-sky-950/25 p-4 group" open>
           <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
-            <span><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Kiến thức liên quan &amp; Dự đoán biến thể đề thi</span>
+            <span><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Kiến thức liên quan &amp; Dự đoán biến thể đề thi (Song ngữ Anh – Việt)</span>
             <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
           </summary>
           <div class="mt-3 pt-3 border-t border-sky-200/70 dark:border-sky-900/50 space-y-3 text-xs sm:text-sm">
@@ -1103,8 +1163,12 @@ function renderEssayGuides() {
               <ul class="list-disc pl-5 text-ink-700 dark:text-stone-300 space-y-1">${(item.relatedKnowledge || []).map(k => `<li>${escapeHtml(k)}</li>`).join('')}</ul>
             </div>
             <div>
-              <div class="font-bold text-sky-900 dark:text-sky-300 mb-1">Đề thi có thể đổi kiểu hỏi như sau:</div>
-              <ul class="list-disc pl-5 text-ink-700 dark:text-stone-300 space-y-1">${(item.examPredictions || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+              <div class="font-bold text-sky-900 dark:text-sky-300 mb-1.5">Dự đoán biến thể đề thi (EN – VI):</div>
+              <ul class="list-disc pl-5 text-ink-700 dark:text-stone-300 space-y-2 text-xs sm:text-sm">
+                ${(item.examPredictionsBilingual && item.examPredictionsBilingual.length)
+                  ? item.examPredictionsBilingual.map(p => `<li><div class="font-semibold text-ink-900 dark:text-cream-50">${escapeHtml(p.en)}</div><div class="text-sky-900/85 dark:text-sky-200/90 mt-0.5">→ ${escapeHtml(p.vi)}</div></li>`).join('')
+                  : (item.examPredictions || []).map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+              </ul>
             </div>
           </div>
         </details>

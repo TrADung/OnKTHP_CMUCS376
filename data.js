@@ -504,3 +504,424 @@ const ALL_ESSAY_SOLUTIONS = [
   { id: 3, title: "Câu 3 – Caesar (k = 7)", result: "Plaintext: DUYTANUNIVERSITY → Ciphertext: KBFAHUBUPCLYZPAF" },
   { id: 4, title: "Câu 4 – Hệ mật (P, C, K, E, D)", result: "Ek: P→C, Dk': C→P, Dk'(Ek(x))=x • Vẽ sơ đồ 2 kênh (an toàn / không an toàn)" }
 ];
+
+// =========================================================================
+// BẢN DỊCH TIẾNG VIỆT (CMU-CS 376) – TỰ ĐỘNG ẨN, BẤM MŨI TÊN ĐỂ XỔ XUỐNG
+// =========================================================================
+
+const QUIZ_VI = {
+  1: { q: "Ba khái niệm tạo nên bộ ba CIA là ___.", options: ["bảo mật, toàn vẹn và sẵn sàng", "giao tiếp, toàn vẹn và xác thực", "bảo mật, toàn vẹn, kiểm soát truy cập", "giao tiếp, thông tin và tính xác thực"] },
+  2: { q: "Sự mất mát về ___ là việc tiết lộ thông tin trái phép.", options: ["tính xác thực", "tính bảo mật", "độ tin cậy", "tính toàn vẹn"] },
+  3: { q: "___ là việc bảo vệ dữ liệu truyền đi khỏi các cuộc tấn công thụ động.", options: ["Kiểm soát truy cập", "Kiểm soát dữ liệu", "Chống chối bỏ", "Tính bảo mật"] },
+  4: { q: "Việc bảo vệ thông tin có thể bị suy ra từ việc quan sát luồng lưu lượng là ___.", options: ["bảo mật không kết nối", "bảo mật kết nối", "bảo mật luồng lưu lượng", "bảo mật trường chọn lọc"] },
+  5: { q: "Xác minh người dùng đúng là người họ tự nhận và mỗi đầu vào đến hệ thống xuất phát từ nguồn đáng tin cậy là ___.", options: ["tính xác thực", "độ uy tín", "trách nhiệm giải trình", "tính toàn vẹn"] },
+  6: { q: "Dịch vụ ___ bảo vệ hệ thống để đảm bảo tính sẵn sàng và giải quyết các mối lo ngại về tấn công từ chối dịch vụ (DoS).", options: ["phát lại (replay)", "tính sẵn sàng", "giả mạo (masquerade)", "tính toàn vẹn"] },
+  7: { q: "___ là khả năng tiềm ẩn vi phạm an ninh, tồn tại khi có hoàn cảnh, năng lực, hành động hoặc sự kiện có thể phá vỡ an ninh và gây hại.", options: ["Mối đe dọa (threat)", "Cuộc tấn công (attack)", "Rủi ro (risk)", "Vector tấn công"] },
+  8: { q: "___ là bất kỳ hành động nào xâm phạm an ninh thông tin thuộc sở hữu của một tổ chức.", options: ["Cuộc tấn công an ninh", "Dịch vụ an ninh", "Cảnh báo an ninh", "Cơ chế an ninh"] },
+  9: { q: "Các mối đe dọa ___ khai thác lỗ hổng dịch vụ trong máy tính để ngăn người dùng hợp lệ sử dụng.", options: ["truy cập thông tin", "độ tin cậy", "thụ động", "dịch vụ"] },
+  10: { q: "___ xảy ra khi một thực thể giả danh thành một thực thể khác.", options: ["Phát lại (replay)", "Giả mạo (masquerade)", "Từ chối dịch vụ", "Tấn công thụ động"] },
+  11: { q: "Thông điệp hoặc dữ liệu có thể đọc được đưa vào làm đầu vào cho thuật toán mã hóa là ___.", options: ["bản mã (ciphertext)", "trao đổi", "bản rõ (plaintext)", "mã hóa"] },
+  12: { q: "Thông điệp gốc có thể hiểu được đưa vào thuật toán gọi là ___ trong khi thông điệp đã mã hóa ở đầu ra gọi là ___.", options: ["giải mã, mã hóa", "bản rõ, bản mã", "dịch ngược mã, mã hóa", "mật mã, bản rõ"] },
+  13: { q: "Việc khôi phục lại bản rõ từ bản mã gọi là ___.", options: ["giải mã (deciphering)", "hoán vị", "giấu tin (steganography)", "mã hóa"] },
+  14: { q: "___ nhận bản mã và khóa bí mật để tạo ra bản rõ gốc. Về bản chất, nó là thuật toán mã hóa chạy ngược lại.", options: ["Thuật toán Voronoi", "Thuật toán giải mã", "Thám mã", "Thuật toán sơ đồ"] },
+  15: { q: "Bản rõ được khôi phục từ bản mã bằng khóa tương ứng và một ___.", options: ["chữ ký số", "mã hóa khôi phục", "thuật toán giải mã", "thuật toán mã hóa"] },
+  16: { q: "Nếu cả người gửi và người nhận đều dùng chung một khóa, hệ thống được gọi là:", options: ["mã hóa khóa công khai", "hai khóa", "bất đối xứng", "mã hóa cổ điển / đối xứng"] },
+  17: { q: "Khóa dùng trong mã hóa đối xứng được gọi là khóa ___.", options: ["công khai", "bí mật (secret)", "riêng tư (private)", "giải mã"] },
+  18: { q: "Kỹ thuật ___ ánh xạ các phần tử bản rõ (ký tự, bit) thành các phần tử bản mã.", options: ["Hoán vị", "Thay thế (Substitution)", "Truyền thống", "Đối xứng"] },
+  19: { q: "___ là khi mỗi phần tử hoặc nhóm phần tử bản rõ được thay thế duy nhất bằng một phần tử hoặc nhóm phần tử bản mã tương ứng.", options: ["Thay thế", "Khuếch tán", "Truyền dòng", "Hoán vị"] },
+  20: { q: "Kỹ thuật ___ là phép ánh xạ đạt được bằng cách thực hiện một dạng hoán vị trên các chữ cái của bản rõ.", options: ["mật mã hoán vị", "mật mã đa bảng chữ cái", "mật mã Caesar", "mật mã đơn bảng chữ cái"] },
+  21: { q: "Một chuỗi phần tử bản rõ được thay bằng một ___ của chuỗi đó, nghĩa là không thêm, xóa hay thay thế phần tử nào...", options: ["hoán vị", "khuếch tán", "luồng", "thay thế"] },
+  22: { q: "Cách cải tiến kỹ thuật đơn bảng chữ cái là dùng các phép thay thế đơn bảng khác nhau khi duyệt qua bản rõ. Tên chung là ___.", options: ["mật mã hàng rào", "thám mã", "mật mã thay thế đa bảng chữ cái", "mật mã đa phân tích"] },
+  23: { q: "___ chỉ các tổ hợp hai chữ cái phổ biến trong tiếng Anh.", options: ["Truyền dòng", "Hoán vị", "Cặp chữ (Diagrams/Digrams)", "Mật mã đa bảng chữ cái"] },
+  24: { q: "Các phương pháp ___ che giấu sự tồn tại của thông điệp bên trong một hình ảnh đồ họa.", options: ["giấu tin (steganography)", "giải mật mã học", "mật mã học", "mật mã"] },
+  25: { q: "Kỹ thuật dùng để giải mã thông điệp mà không có bất kỳ thông tin nào về chi tiết mã hóa là ___.", options: ["giải mã mù", "giấu tin", "thám mã (cryptanalysis)", "hoán vị"] },
+  26: { q: "Tấn công ___ khai thác đặc điểm của thuật toán để cố gắng suy ra bản rõ cụ thể hoặc khóa đang sử dụng.", options: ["Vét cạn (Brute-force)", "Phân tích mã (Cryptanalytic)", "Mã khối", "Hoán vị"] },
+  27: { q: "Cuộc tấn công ___ liên quan đến việc thử mọi khóa có thể cho đến khi thu được bản dịch bản mã có nghĩa.", options: ["vét cạn (brute-force)", "tấn công Caesar", "chỉ có bản mã", "bản rõ chọn trước"] },
+  28: { q: "Cuộc tấn công ___ là dễ phòng thủ nhất vì kẻ tấn công có ít thông tin nhất để khai thác.", options: ["chỉ có bản mã (ciphertext-only)", "bản mã chọn trước", "bản rõ đã biết", "bản rõ chọn trước"] },
+  29: { q: "___ phụ thuộc vào thời gian chạy của thuật toán giải mã.", options: ["Tấn công toán học", "Tấn công định thời (Timing attacks)", "Tấn công bản mã chọn trước", "Tấn công vét cạn"] },
+  30: { q: "Kích thước khóa từ ___ trở xuống hiện nay được coi là không đủ an toàn.", options: ["128 bit", "32 bit", "16 bit", "64 bit"] },
+  31: { q: "Mật mã ___ là loại xử lý nguyên một khối bản rõ như một thể thống nhất để tạo ra khối bản mã cùng độ dài.", options: ["bit", "tích", "dòng", "khối (block)"] },
+  32: { q: "Mật mã ___ là loại mã hóa luồng dữ liệu số từng bit hoặc từng byte một.", options: ["tích", "khối", "khóa", "dòng (stream)"] },
+  33: { q: "Phần lớn các ứng dụng mật mã đối xứng trên mạng sử dụng mật mã ___.", options: ["tuyến tính", "khối (block)", "hoán vị", "dòng"] },
+  34: { q: "Cho phép số lượng tối đa các ánh xạ mã hóa có thể từ khối bản rõ được Feistel gọi là ___.", options: ["mật mã thay thế lý tưởng", "hàm vòng", "mật mã khối lý tưởng", "mật mã khuếch tán"] },
+  35: { q: "Feistel đề xuất rằng chúng ta có thể xấp xỉ mật mã khối lý tưởng bằng khái niệm mật mã ___.", options: ["tuyến tính", "hoán vị", "vi sai", "tích (product)"] },
+  36: { q: "DES thể hiện cấu trúc mật mã khối ___ cổ điển, bao gồm nhiều vòng xử lý giống hệt nhau.", options: ["Feistel", "SAC", "Shannon", "Rendell"] },
+  37: { q: "Hàm F cung cấp yếu tố ___ trong mật mã Feistel.", options: ["làm rõ", "căn chỉnh", "xáo trộn/nhiễu loạn (confusion)", "ổn định"] },
+  38: { q: "Số vòng lặp càng nhiều thì việc thực hiện thám mã càng ___.", options: ["dễ hơn", "ít khó hơn", "khó ngang nhau", "khó hơn (harder)"] },
+  39: { q: "Một trong những lĩnh vực nghiên cứu mạnh mẽ nhất về mật mã khối đối xứng là thiết kế ___.", options: ["S-box", "F-box", "E-box", "D-box"] },
+  40: { q: "Các tiêu chí dùng trong thiết kế ___ tập trung vào thiết kế các S-box và hàm P nhận đầu ra từ S-box.", options: ["Tấn công hiệu ứng tuyết lở", "Chuẩn mã hóa dữ liệu (DES)", "Mật mã tích", "Khóa thay thế"] },
+  41: { q: "Cách tiếp cận của Nyberg mang tính thủ công với toán học đơn giản hỗ trợ là ___.", options: ["thủ công (human-made)", "ngẫu nhiên", "toán học (math-made)", "ngẫu nhiên kèm kiểm thử"] },
+  42: { q: "Mister và Adams đề xuất rằng mọi tổ hợp tuyến tính của các cột S-box nên là ___.", options: ["hàm ngang", "hàm góc", "hàm uốn cong (bent functions)", "hàm dọc"] },
+  43: { q: "Chúng ta định nghĩa ___ của một thuật toán là f(n) nếu quá trình thực thi mất tối đa f(n) bước.", options: ["độ phức tạp thời gian", "hàm một chiều", "tấn công định thời", "OAEP"] },
+  44: { q: "Mã hóa khóa công khai còn được gọi là ___.", options: ["mã hóa khóa số", "mã hóa bất đối xứng", "mã hóa trao đổi một chiều", "mã hóa khóa tối ưu"] },
+  45: { q: "Mã hóa bất đối xứng còn được gọi là ___.", options: ["mã hóa khóa công khai", "mã hóa khóa riêng tư", "mã hóa tối ưu", "mã hóa khóa số"] },
+  46: { q: "___ là một thuật toán mật mã sử dụng hai khóa liên quan nhau: một khóa công khai và một khóa bí mật.", options: ["Thuật toán mật mã khóa riêng (đối xứng)", "Thuật toán mật mã trao đổi khóa", "Thuật toán mật mã khóa công khai (bất đối xứng)", "Thuật toán mật mã số RSA"] },
+  47: { q: "___ là hai khóa có liên quan (khóa công khai và khóa bí mật) dùng để thực hiện các thao tác bổ trợ nhau.", options: ["Khóa bất đối xứng", "Trao đổi khóa", "Khóa đối xứng", "Khóa mật mã"] },
+  48: { q: "Một lược đồ mã hóa khóa công khai có ___ thành phần.", options: ["sáu (6)", "bốn (4)", "tám (8)", "hai (2)"] },
+  49: { q: "Các thuật toán khóa công khai dựa trên ___.", options: ["hoán vị", "các hàm toán học", "thay thế", "tính đối xứng"] },
+  50: { q: "Mã hóa bất đối xứng có thể được dùng cho ___.", options: ["cả bảo mật và xác thực", "không dùng cho cả hai", "chỉ bảo mật", "chỉ xác thực"] },
+  51: { q: "Hệ mật khóa công khai được sử dụng rộng rãi nhất là ___.", options: ["mã hóa bất đối xứng tối ưu", "mã hóa bất đối xứng", "RSA", "DES"] },
+  52: { q: "Hai vấn đề cần cân nhắc về tính toán khi dùng RSA là mã hóa/giải mã và ___.", options: ["độ phức tạp thời gian", "hàm một chiều có cửa sập", "sinh khóa (key generation)", "đệm mã hóa bất đối xứng"] },
+  53: { q: "Dữ liệu đính kèm hoặc phép biến đổi mật mã giúp người nhận chứng minh nguồn gốc và tính toàn vẹn gọi là ___.", options: ["nhật ký kiểm toán an ninh", "chữ ký số", "mã hóa", "trao đổi xác thực"] },
+  54: { q: "___ chỉ ra rằng chủ thể được định danh trong chứng thư có toàn quyền kiểm soát và truy cập khóa bí mật.", options: ["OAEP", "Chứng thư số khóa công khai (Public Key Certificate)", "Chữ ký số", "PKI"] },
+  55: { q: "Giao thức bảo mật IPsec nào nên được dùng khi yêu cầu tính bảo mật (mã hóa dữ liệu)?", options: ["MD5", "PSK", "AH", "ESP"] },
+  56: { q: "___ gồm header và trailer đóng gói dùng để cung cấp mã hóa hoặc kết hợp mã hóa/xác thực (RFC 4303).", options: ["SPI", "ESP", "ISA", "IPsec"] },
+  57: { q: "Công nghệ nào là phương pháp chính mà IPsec dùng để đảm bảo tính toàn vẹn dữ liệu?", options: ["MD5", "AES", "RSA", "DH"] },
+  58: { q: "Thành phần nào của công nghệ VPN đảm bảo dữ liệu không bị thay đổi giữa người gửi và người nhận?", options: ["mã hóa", "xác thực", "trao đổi khóa", "tính toàn vẹn dữ liệu"] },
+  59: { q: "Xác thực/bảo vệ áp dụng cho toàn bộ gói tin IP gốc gọi là ___.", options: ["chế độ bảo mật", "chế độ mã hóa", "chế độ đường hầm (tunnel mode)", "chế độ truyền tải (transport mode)"] },
+  60: { q: "Xác thực/bảo vệ áp dụng cho toàn bộ gói tin ngoại trừ IP header gốc gọi là ___.", options: ["chế độ đường hầm", "chế độ truyền tải (transport mode)", "chế độ liên kết", "chế độ bảo mật"] },
+  61: { q: "Địa chỉ nguồn và đích được dùng trên gói tin IPsec đã mã hóa (Tunnel mode) là gì?", options: ["IP người gửi và người nhận gốc", "IP người gửi gốc và VPN gateway chiều ra", "Hai VPN gateway gửi và nhận", "VPN gateway gửi và IP đích gốc"] },
+  62: { q: "Payload ___ cho phép các peer định danh luồng gói tin để dịch vụ IPsec xử lý.", options: ["Configuration", "Vendor ID", "Traffic Selector", "EAP"] },
+  63: { q: "Phương pháp nào cho phép hai VPN peer thiết lập khóa bí mật chung qua mạng không tin cậy?", options: ["AES", "SHA", "RSA", "DH (Diffie-Hellman)"] },
+  64: { q: "Pha nào được dùng cho lưu lượng quản lý riêng giữa hai VPN peer?", options: ["IPsec", "IKE Phase 1", "IKE Phase 2", "IKE Phase 3"] },
+  65: { q: "Những thông số nào được thương lượng trong IKE Phase 1? (Chọn tất cả đáp án đúng)", options: ["Hàm băm (Hashing)", "Nhóm DH (DH group)", "Mã hóa (Encryption)", "Phương thức xác thực", "Bắt tay 3 bước TCP"] },
+  66: { q: "Hai phương thức chính để xác thực peer ở bước cuối của IKE Phase 1 là gì? (Chọn tất cả đáp án đúng)", options: ["Chữ ký RSA", "Khóa chia sẻ trước (PSK)", "DH Group 2", "Bắt tay 3 bước TCP", "Checksum MD5"] },
+  67: { q: "Ba lý do giải thích tại sao tổ chức triển khai Cisco VPN thay cho đường WAN point-to-point là gì? (Chọn 3)", options: ["giảm chi phí", "tăng bảo mật", "khả năng mở rộng", "thông lượng tốt hơn", "giảm độ trễ"] },
+  68: { q: "Số định danh nào hợp lệ cho một Extended ACL?", options: ["1", "64", "99", "100"] },
+  69: { q: "Standard ACL dựa trên các tùy chọn nào sau đây?", options: ["địa chỉ đích và wildcard mask", "địa chỉ đích và subnet mask", "địa chỉ nguồn và subnet mask", "địa chỉ nguồn và wildcard mask"] },
+  70: { q: "Ba thông tin nào có thể được dùng trong Extended ACL để lọc lưu lượng? (Chọn 3)", options: ["giao thức (protocol)", "cổng TCP/UDP", "địa chỉ IP nguồn và đích", "số VLAN", "địa chỉ MAC"] },
+  71: { q: "Phát biểu nào đúng về Named ACL?", options: ["Hỗ trợ cả Standard và Extended ACL.", "Lọc username và password cho Telnet/SSH.", "Lọc lưu lượng tầng 7.", "Chỉ hỗ trợ Standard ACL."] },
+  72: { q: "Hai từ khóa nào có thể thay thế cho wildcard mask khi cấu hình ACL? (Chọn 2)", options: ["any", "host", "all", "range", "subnet"] },
+  73: { q: "Mạng công ty được chia subnet bằng /29. Wildcard mask nào khớp với toàn bộ subnet /29?", options: ["255.255.255.224", "255.255.255.248", "0.0.0.7", "0.0.0.3"] },
+  74: { q: "Chỉ cho phép lưu lượng từ 192.168.146.0, .147.0, .148.0 và .149.0. Hai câu lệnh ACL nào tối ưu nhất? (Chọn 2)", options: ["permit ip 192.168.146.0 0.0.1.255", "permit ip 192.168.148.0 0.0.1.255", "permit ip 192.168.147.0 0.0.255.255", "permit ip 192.168.149.0 0.0.255.255", "permit ip 192.168.146.0 0.0.0.255"] },
+  75: { q: "Khi nào gói tin được xử lý bởi inbound ACL?", options: ["trước khi được định tuyến ra cổng đích", "sau khi được định tuyến ra cổng đích", "trước và sau khi định tuyến", "sau khi định tuyến, trước hàng đợi đầu ra"] },
+  76: { q: "Lệnh nào giúp kiểm tra interface nào đang bị áp dụng ACL?", options: ["show ip access-lists", "show access-lists", "show interface", "show ip interface"] },
+  77: { q: "show access-lists hiển thị: 10 deny tcp any any time-range nonworkhours (active), 20 permit ... (inactive). Nguyên nhân mất kết nối khả dĩ nhất là gì?", options: ["Dòng permit all trên R1 đang không hoạt động.", "ACL của R1 bị cấu hình sai.", "Một dòng deny all hiện đang kích hoạt (active) trên R1.", "Implicit deny khiến R1 chặn lưu lượng."] },
+  78: { q: "Lệnh service password-encryption tăng cường bảo mật như thế nào?", options: ["mã hóa mọi mật khẩu đi qua router", "mã hóa các mật khẩu dạng rõ trong file cấu hình", "yêu cầu nhập mật khẩu mã hóa khi truy cập", "cấu hình khóa MD5 cho giao thức định tuyến"] },
+  79: { q: "Giao thức nào nên được dùng để thiết lập kết nối terminal bảo mật tới thiết bị mạng từ xa?", options: ["ARP", "SSH", "Telnet", "SNMPv1"] },
+  80: { q: "Lệnh nào cho phép truy cập SSH hoặc Telnet vào switch Cisco trên các đường vty?", options: ["transport output all", "transport preferred all", "transport type all", "transport input all"] },
+  81: { q: "Lệnh nào lưu các địa chỉ MAC học động vào file cấu hình khi thiết bị kết nối?", options: ["switchport port-security", "switchport port-security mac-address sticky", "switchport port-security maximum 10", "switchport mode access"] },
+  82: { q: "Kết quả khi cấu hình switchport port-security và switchport port-security mac-address sticky là gì?", options: ["Lưu vào startup-configuration", "Lưu vào running-configuration", "Lưu vào VLAN database", "MAC tĩnh lưu vào startup-config"] },
+  83: { q: "Hai phát biểu nào đúng về port security trên switch? (Chọn 2)", options: ["Có thể cấu hình số lượng tối đa địa chỉ MAC học động", "Từ khóa sticky thêm địa chỉ MAC học động vào running-config", "Áp dụng cho EtherChannel và dynamic access port", "Voice VLAN không thể dùng địa chỉ MAC sticky", "Chỉ địa chỉ MAC tĩnh hoạt động với port security"] },
+  84: { q: "Tính năng nào trên switch Cisco Catalyst định nghĩa các cổng trusted cho kết nối DHCP server?", options: ["DHCP snooping", "port security", "802.1x", "private VLANs"] },
+  85: { q: "Tính năng nào xác thực yêu cầu cấp IP và lọc bỏ các thông điệp DHCP không hợp lệ?", options: ["IP Source Guard", "port security", "DHCP snooping", "dynamic ARP inspection"] },
+  86: { q: "Switch lưu thông tin DHCP snooping ở đâu?", options: ["trong bảng địa chỉ MAC", "trong bảng CAM", "trong cơ sở dữ liệu DHCP binding", "trong cơ sở dữ liệu VLAN"] },
+  87: { q: "Tính năng nào giám sát lưu lượng trên switch bằng cách sao chép nó sang cổng khác trên cùng switch?", options: ["copy run start", "traceroute", "ICMP Echo IP SLA", "SPAN"] },
+  88: { q: "Ba lý do hợp lệ để gán các cổng vào VLAN trên switch là gì? (Chọn 3)", options: ["cô lập miền quảng bá (broadcast domain)", "nhóm máy trạm theo chức năng", "tăng cường bảo mật", "tăng miền đụng độ (collision domain)", "mã hóa dữ liệu qua switch"] },
+  89: { q: "Ba tính năng nào có thể bảo vệ tầng dữ liệu (data plane)? (Chọn 3)", options: ["ACLs", "chống giả mạo (IP Source Guard / DAI)", "DHCP snooping", "QoS policing", "VTP"] },
+  90: { q: "Cơ chế chuẩn IEEE nào xác thực thiết bị khi chúng cố kết nối vào mạng cục bộ?", options: ["802.1x", "802.11", "802.2x", "802.3x"] },
+  91: { q: "Mạng WLAN yêu cầu mã hóa >=128-bit mà vẫn giữ tốc độ 802.11n nên dùng gì?", options: ["Static WEP", "WPA-TKIP", "WPA2-AES", "CKIP"] },
+  92: { q: "Hai chính sách bảo mật Layer 2 nào hợp lệ cho tốc độ nâng cao của 802.11ac? (Chọn 2)", options: ["WPA2 (TKIP)", "WPA (AES)", "OPEN", "WEP", "WPA2 (AES)"] },
+  93: { q: "Ba giao thức quản trị nào cung cấp quyền truy cập có mã hóa tới thiết bị không dây? (Chọn 3)", options: ["SSH", "HTTPS", "SNMPv3", "Telnet", "HTTP", "SNMPv2c"] },
+  94: { q: "Hai phương thức xác thực nào có thể dùng cho đăng nhập một lần (SSO) không dây? (Chọn 2)", options: ["LDAP", "RADIUS", "Xác thực cục bộ (Local)", "PSK", "WEP"] },
+  95: { q: "Mạng không dây cho khách yêu cầu người dùng đăng nhập qua trang chào (splash page) trước khi truy cập là gì?", options: ["LDAP", "RADIUS", "xác thực cục bộ", "WebAuth"] },
+  96: { q: "Hai thiết bị/hệ thống bảo mật nào bạn sẽ sử dụng trong mạng? (Chọn 2)", options: ["IDS", "IPS", "ATM", "IOS", "SDM"] },
+  97: { q: "Phát biểu nào đúng với TẤT CẢ các tường lửa (firewall)?", options: ["Chúng duy trì bảng trạng thái (state table).", "Chúng ẩn nguồn gốc của kết nối mạng.", "Chúng hoạt động ở Layer 7 của mô hình OSI.", "Chúng là thiết bị đa giao diện mạng (multihomed)."] },
+  98: { q: "Phát biểu nào đúng về tường lửa lọc gói không trạng thái (stateless packet-filtering)?", options: ["Nó có thể hoạt động ở Layer 4 của mô hình OSI.", "Nó an toàn hơn tường lửa có trạng thái (stateful).", "Nó theo dõi các gói tin như một phần của luồng.", "Nó không bị ảnh hưởng bởi tấn công giả mạo IP."] },
+};
+
+const SHORT_ESSAY_VI = {
+  1: { q: "Bản mã (ciphertext) là gì?", answer: "Bản mã là đầu ra lộn xộn, không thể đọc được sinh ra sau khi áp dụng thuật toán mã hóa và khóa lên bản rõ." },
+  2: { q: "Mục đích của wildcard mask trong ACL là gì?", answer: "Wildcard mask cho router biết bit nào của địa chỉ IPv4 cần kiểm tra khớp chính xác (0 = match) và bit nào được bỏ qua (1 = ignore) khi lọc gói tin." },
+  3: { q: "Wildcard mask nào khớp với dải subnet 172.30.16.0 đến 172.30.31.255?", answer: "0.0.15.255 (16 block /24 liên tiếp: 31 − 16 = 15 ở octet thứ 3)." },
+  4: { q: "Bản rõ (plaintext) là gì?", answer: "Bản rõ là thông điệp gốc đọc được hoặc dữ liệu chưa mã hóa được đưa vào làm đầu vào cho thuật toán mã hóa." },
+  5: { q: "\"Khóa công khai\" (public key) trong mật mã bất đối xứng có nghĩa là gì?", answer: "Khóa công khai là khóa được chia sẻ rộng rãi trong cặp khóa bất đối xứng, dùng để bất kỳ ai mã hóa thông điệp gửi cho chủ sở hữu hoặc xác minh chữ ký số của chủ sở hữu." },
+  6: { q: "Kể tên một thuật toán mã hóa đối xứng.", answer: "AES (Chuẩn mã hóa nâng cao) — các ví dụ hợp lệ khác: DES, 3DES, RC4." },
+  7: { q: "Loại mật mã học nào dùng chung một khóa cho cả mã hóa và giải mã?", answer: "Mật mã đối xứng (còn gọi là mật mã khóa riêng hoặc mật mã cổ điển)." },
+  8: { q: "Kể tên một thuật toán mã hóa bất đối xứng.", answer: "RSA — các ví dụ hợp lệ khác: ECC, Diffie-Hellman, ElGamal." },
+  9: { q: "Hàm băm (hash function) là gì?", answer: "Hàm băm mật mã là thuật toán toán học một chiều ánh xạ thông điệp đầu vào có độ dài tùy ý thành chuỗi đầu ra độ dài cố định (giá trị băm / message digest) dùng để kiểm tra toàn vẹn dữ liệu." },
+  10: { q: "Viết wildcard mask cho mạng /24.", answer: "0.0.0.255" },
+  11: { q: "Mục đích chính của mật mã học là gì?", answer: "Mục đích chính là bảo vệ thông tin và liên lạc bằng cách đảm bảo tính bảo mật, toàn vẹn, xác thực và chống chối bỏ trước các bên không được phép." },
+  12: { q: "Trong wildcard mask, bit \"0\" có nghĩa là gì?", answer: "Bit nhị phân 0 nghĩa là bit tương ứng trong địa chỉ IP bắt buộc phải khớp (phải kiểm tra)." },
+  13: { q: "Kẻ tấn công bắt được thông điệp đã mã hóa nhưng không giải mã được vì không có khóa. Thuộc tính mật mã nào đang được bảo vệ?", answer: "Tính bảo mật (Confidentiality)." },
+  14: { q: "\"Khóa bí mật\" (private key) trong mật mã bất đối xứng có nghĩa là gì?", answer: "Khóa bí mật là khóa được chủ sở hữu giữ kín tuyệt đối, dùng để giải mã thông điệp đã mã hóa bằng khóa công khai tương ứng hoặc để tạo chữ ký số." },
+  15: { q: "\"Tấn công vét cạn\" (Brute-force attack) là gì?", answer: "Tấn công vét cạn là kiểu tấn công tìm khóa toàn diện, trong đó kẻ tấn công thử lần lượt mọi khóa có thể cho đến khi thu được bản rõ có nghĩa." },
+  16: { q: "Từ khóa nào có thể thay thế wildcard mask 0.0.0.0 trong ACL?", answer: "host (đặt trước địa chỉ IP cụ thể, ví dụ: host 192.168.1.10)." },
+  17: { q: "Một cơ sở dữ liệu lưu mật khẩu bằng cách băm. Kẻ tấn công đánh cắp được các giá trị băm. Tại sao hắn không thể dễ dàng khôi phục mật khẩu gốc?", answer: "Vì hàm băm mật mã có tính chất kháng tiền ảnh (một chiều / pre-image resistance), khiến việc giải ngược từ giá trị băm về dữ liệu gốc bất khả thi về mặt tính toán." },
+  18: { q: "Giao thức nào thường được dùng để trao đổi khóa an toàn?", answer: "Giao thức trao đổi khóa Diffie-Hellman (DH) (hoặc IKE trong IPsec)." },
+  19: { q: "Ta có chuỗi băm: 4c99fa5ad51c114e27677072e219727c. Hãy nhận diện thuật toán băm được dùng?", answer: "MD5 (Chuỗi gồm 32 ký tự hex = 128 bit, đúng độ dài đầu ra cố định của MD5)." },
+  20: { q: "Tình huống: Người dùng nhận được file cập nhật phần mềm có chữ ký số của nhà cung cấp. Chữ ký số đảm bảo điều gì?", answer: "Nó đảm bảo Tính xác thực (đúng từ nhà cung cấp), Tính toàn vẹn (không bị sửa khi truyền) và Chống chối bỏ (nhà cung cấp không thể phủ nhận đã ký file)." },
+};
+
+// Tự động gắn bản dịch tiếng Việt vào QUIZ_BANK và SHORT_ESSAY_DATA
+if (typeof QUIZ_BANK !== 'undefined' && Array.isArray(QUIZ_BANK)) {
+  QUIZ_BANK.forEach(item => {
+    const vi = QUIZ_VI[item.id];
+    if (vi) {
+      item.qVi = vi.q;
+      item.optionsVi = vi.options;
+    }
+  });
+}
+if (typeof SHORT_ESSAY_DATA !== 'undefined' && Array.isArray(SHORT_ESSAY_DATA)) {
+  SHORT_ESSAY_DATA.forEach(item => {
+    const vi = SHORT_ESSAY_VI[item.id];
+    if (vi) {
+      item.questionVi = vi.q;
+      item.answerVi = vi.answer;
+    }
+  });
+}
+
+
+// =========================================================================
+// BỔ SUNG SONG NGỮ ANH - VIỆT CHO TỰ LUẬN (LÝ THUYẾT + BÀI TẬP + DỰ ĐOÁN)
+// VÀ BIẾN THỂ CÂU HỎI TRẢ LỜI NGẮN
+// =========================================================================
+
+const ESSAY_EXTRA_VI = {
+  "rsa": {
+    "titleVi": "Mã hóa khóa công khai RSA (Sinh khóa, Mã hóa & Giải mã)",
+    "theoryQA": [
+      {
+        "label": "1(a) Lý thuyết Public-Key Encryption",
+        "qEn": "Describe the overall idea of public-key encryption; explain the use of a private and public key. Which problems must be infeasible to ensure security?",
+        "qVi": "Trình bày ý tưởng tổng quan của mã hóa khóa công khai; giải thích cách dùng khóa công khai và khóa bí mật. Những bài toán nào phải bất khả thi về mặt tính toán để đảm bảo an toàn?",
+        "aEn": "Public-key (asymmetric) encryption uses a mathematically related pair of keys: a Public Key (PU) shared openly to encrypt messages (confidentiality) or verify signatures, and a Private Key (PR) kept secret by the owner to decrypt messages or create digital signatures. For security, it must be computationally infeasible to (1) determine the private key PR from the public key PU (or factor large n = p×q in RSA), and (2) recover the plaintext M from the ciphertext C and PU alone.",
+        "aVi": "Mã hóa khóa công khai (bất đối xứng) dùng một cặp 2 khóa có liên hệ toán học: Khóa công khai (PU) chia sẻ rộng rãi để mã hóa thông điệp (bảo mật) hoặc xác minh chữ ký số, và Khóa bí mật (PR) được chủ sở hữu giữ kín để giải mã thông điệp hoặc ký số. Để đảm bảo an toàn, phải bất khả thi về mặt tính toán khi: (1) suy ra khóa riêng PR từ khóa công khai PU (với RSA là bài toán phân tích thừa số nguyên tố n = p×q rất lớn), và (2) khôi phục bản rõ M chỉ từ bản mã C và PU."
+      },
+      {
+        "label": "1(b) Thuật toán sinh khóa RSA",
+        "qEn": "Describe the algorithm for generating a public and private key for the RSA encryption.",
+        "qVi": "Mô tả thuật toán sinh cặp khóa công khai và khóa bí mật cho mã hóa RSA.",
+        "aEn": "Step 1: Select two distinct large prime numbers p and q. Step 2: Calculate n = p × q. Step 3: Calculate Euler's totient φ(n) = (p − 1)(q − 1). Step 4: Choose public exponent e such that 1 < e < φ(n) and gcd(e, φ(n)) = 1. Step 5: Compute private exponent d as the modular multiplicative inverse of e: d × e ≡ 1 (mod φ(n)). Output Public Key PU = {e, n} and Private Key PR = {d, n}.",
+        "aVi": "Bước 1: Chọn 2 số nguyên tố lớn phân biệt p và q. Bước 2: Tính n = p × q. Bước 3: Tính hàm Euler φ(n) = (p − 1)(q − 1). Bước 4: Chọn số mũ công khai e thỏa 1 < e < φ(n) và gcd(e, φ(n)) = 1. Bước 5: Tìm số mũ bí mật d là nghịch đảo modulo của e sao cho d × e ≡ 1 (mod φ(n)). Xuất khóa công khai PU = {e, n} và khóa bí mật PR = {d, n}."
+      },
+      {
+        "label": "1(c) Thuật toán mã hóa & giải mã RSA",
+        "qEn": "Describe the RSA algorithm for encryption (and decryption).",
+        "qVi": "Mô tả thuật toán mã hóa (và giải mã) RSA.",
+        "aEn": "Given plaintext block M as an integer with 0 ≤ M < n: Encryption computes C = M^e mod n using the receiver's public key PU = {e, n}. Decryption recovers M = C^d mod n using the receiver's private key PR = {d, n}.",
+        "aVi": "Với bản rõ dạng số nguyên M thỏa 0 ≤ M < n: Mã hóa tính C = M^e mod n bằng khóa công khai người nhận PU = {e, n}. Giải mã khôi phục M = C^d mod n bằng khóa bí mật người nhận PR = {d, n}."
+      },
+      {
+        "label": "1(d) Bài tập tính toán (Đề gốc)",
+        "qEn": "Using the RSA algorithm, you encrypt the plaintext \"14\". Then you decrypt this ciphertext with p = 3 and q = 17.",
+        "qVi": "Dùng thuật toán RSA để mã hóa bản rõ \"14\", sau đó giải mã bản mã thu được với p = 3 và q = 17.",
+        "aEn": "n = 51, φ(n) = 32, choose e = 3 → d = 11 (PU={3,51}, PR={11,51}). Encryption: C = 14^3 mod 51 = 41. Decryption: M = 41^11 mod 51 = 14.",
+        "aVi": "n = 51, φ(n) = 32, chọn e = 3 → d = 11 (PU={3,51}, PR={11,51}). Mã hóa: C = 14³ mod 51 = 41. Giải mã: M = 41¹¹ mod 51 = 14."
+      }
+    ],
+    "examPredictionsBilingual": [
+      {
+        "en": "Change prime pair (e.g., p = 7, q = 11 or p = 5, q = 11) with a given e; find d, PU, PR, encrypt M, and decrypt back.",
+        "vi": "Đề đổi cặp số nguyên tố (ví dụ p = 7, q = 11 hoặc p = 5, q = 11) và cho sẵn e, yêu cầu tìm d, PU, PR rồi mã hóa M và giải mã lại."
+      },
+      {
+        "en": "Given n, e, and ciphertext C, decrypt C (requires factoring n = p × q → φ(n) → d → M = C^d mod n).",
+        "vi": "Đề cho n, e, C và yêu cầu giải mã C (phải tự phân tích n = p × q → tính φ(n) → tìm d → tính M = C^d mod n)."
+      },
+      {
+        "en": "RSA Digital Signature variant: Sign M using private key S = M^d mod n, then verify M' = S^e mod n.",
+        "vi": "Biến thể chữ ký số RSA: Ký thông điệp M bằng khóa riêng S = M^d mod n, sau đó xác minh M' = S^e mod n."
+      },
+      {
+        "en": "Short theory follow-up: Why must M < n in RSA, and why is RSA rarely used to encrypt large files directly?",
+        "vi": "Câu hỏi phụ lý thuyết: Vì sao M phải thỏa M < n trong RSA, và vì sao ít dùng RSA mã hóa trực tiếp file dung lượng lớn?"
+      }
+    ]
+  },
+  "playfair": {
+    "titleVi": "Mật mã Playfair (Ma trận 5×5 & Mã hóa cặp ký tự)",
+    "theoryQA": [
+      {
+        "label": "2(a) Ý tưởng tổng quan Playfair",
+        "qEn": "Describe the overall idea of the Playfair algorithm.",
+        "qVi": "Trình bày ý tưởng tổng quan của thuật toán Playfair.",
+        "aEn": "Playfair is a polygraphic (digram) substitution cipher that encrypts pairs of letters instead of single letters using a 5×5 key matrix (with I/J combined into one cell). It flattens single-letter frequency analysis because there are 26×26 possible pairs. Plaintext is split into digrams (inserting a filler like X between repeated letters in a pair or at the end if odd), then transformed by three rules: Same Row (shift right), Same Column (shift down), or Rectangle (swap column corners on the same row).",
+        "aVi": "Playfair là mật mã thay thế đa ký tự (cặp 2 chữ – digram), mã hóa từng cặp chữ thay vì từng chữ đơn bằng ma trận khóa 5×5 (gộp I/J chung 1 ô). Nó làm khó việc phân tích tần suất chữ đơn vì có 26×26 cặp có thể. Bản rõ được tách thành từng cặp (chèn X nếu 2 chữ trùng trong cùng cặp hoặc lẻ cuối), sau đó biến đổi theo 3 quy tắc: Cùng hàng (dịch phải), Cùng cột (dịch xuống), Hình chữ nhật (đổi góc cột trên cùng hàng)."
+      },
+      {
+        "label": "2(b) Bài tập mã hóa (Đề gốc)",
+        "qEn": "With secret key: DUYTAN. Encrypt the plaintext \"DUYTANUNIVERSITY\" using the Playfair cipher.",
+        "qVi": "Với khóa bí mật DUYTAN, hãy mã hóa bản rõ \"DUYTANUNIVERSITY\" bằng mật mã Playfair.",
+        "aEn": "Pairs: DU | YT | AN | UN | IV | ER | SI | TY → Ciphertext: UYTADFDBHWFQWGAT.",
+        "aVi": "Tách cặp: DU | YT | AN | UN | IV | ER | SI | TY → Bản mã thu được: UYTADFDBHWFQWGAT."
+      }
+    ],
+    "examPredictionsBilingual": [
+      {
+        "en": "New keyword (e.g., MONARCHY, SECURITY, DANANG) with a plaintext containing double letters (like BALLOON, HELLO) to test inserting X.",
+        "vi": "Đề đổi từ khóa mới (như MONARCHY, SECURITY, DANANG) và bản rõ có cặp chữ trùng (như BALLOON, HELLO) để kiểm tra quy tắc chèn X."
+      },
+      {
+        "en": "Decrypt a Playfair ciphertext instead of encrypting (remember: Same Row shifts LEFT, Same Column shifts UP, Rectangle stays the same).",
+        "vi": "Đề yêu cầu GIẢI MÃ bản mã Playfair (lưu ý ngược chiều: cùng hàng dịch TRÁI, cùng cột dịch LÊN, hình chữ nhật giữ nguyên đổi góc)."
+      },
+      {
+        "en": "Theory comparison: Why is Playfair stronger than Caesar and simple monoalphabetic substitution?",
+        "vi": "Câu hỏi so sánh: Tại sao Playfair an toàn hơn Caesar và mật mã thay thế đơn bảng chữ cái?"
+      }
+    ]
+  },
+  "caesar": {
+    "titleVi": "Mật mã Caesar (Mã dịch chuyển đơn bảng chữ cái)",
+    "theoryQA": [
+      {
+        "label": "3(a) Ý tưởng tổng quan Caesar Cipher",
+        "qEn": "Describe the overall idea of the Caesar Cipher algorithm.",
+        "qVi": "Trình bày ý tưởng tổng quan của thuật toán Caesar Cipher.",
+        "aEn": "The Caesar cipher is the simplest monoalphabetic substitution cipher. Each letter of the plaintext is replaced by a letter shifted a fixed number of positions (key k, from 1 to 25) down the alphabet, wrapping around from Z back to A. Encryption: C = (p + k) mod 26; Decryption: p = (C − k) mod 26. It is extremely weak because it has only 25 possible keys (easy to brute-force) and preserves letter frequencies.",
+        "aVi": "Caesar là mật mã thay thế đơn bảng chữ cái đơn giản nhất. Mỗi chữ cái trong bản rõ được thay bằng chữ cái đứng cách nó k vị trí cố định (k từ 1 đến 25) trong bảng chữ cái, vòng từ Z quay lại A. Mã hóa: C = (p + k) mod 26; Giải mã: p = (C − k) mod 26. Thuật toán rất yếu vì chỉ có 25 khóa (dễ bị vét cạn) và giữ nguyên tần suất chữ cái."
+      },
+      {
+        "label": "3(b) Bài tập mã hóa (Đề gốc)",
+        "qEn": "Use the Caesar Cipher to encrypt the message \"DUYTANUNIVERSITY\" with key (shift) k = 7.",
+        "qVi": "Dùng Caesar Cipher mã hóa thông điệp \"DUYTANUNIVERSITY\" với khóa dịch chuyển k = 7.",
+        "aEn": "Applying C = (p + 7) mod 26 letter by letter yields: KBFAHUBUPCLYZPAF.",
+        "aVi": "Áp dụng công thức C = (p + 7) mod 26 cho từng ký tự ta được bản mã: KBFAHUBUPCLYZPAF."
+      }
+    ],
+    "examPredictionsBilingual": [
+      {
+        "en": "Decrypt a Caesar ciphertext with a given key k using p = (C − k + 26) mod 26.",
+        "vi": "Đề yêu cầu GIẢI MÃ bản mã Caesar với khóa k cho trước bằng công thức p = (C − k + 26) mod 26."
+      },
+      {
+        "en": "Given a plaintext–ciphertext pair (e.g., D → K), deduce key k and decrypt the entire message.",
+        "vi": "Đề cho trước một cặp chữ rõ – mã (ví dụ D → K), yêu cầu tìm khóa k rồi giải mã cả câu."
+      },
+      {
+        "en": "Extended variant: Vigenère (polyalphabetic with repeating keyword) or Affine cipher C = (a·p + b) mod 26.",
+        "vi": "Biến thể mở rộng: mật mã đa bảng chữ cái Vigenère (dùng từ khóa lặp) hoặc Affine C = (a·p + b) mod 26."
+      }
+    ]
+  },
+  "model": {
+    "titleVi": "Mô hình Hệ mật 5 thành phần (P, C, K, E, D)",
+    "theoryQA": [
+      {
+        "label": "4(a) Giải thích bộ 5 (P, C, K, E, D) & Sơ đồ",
+        "qEn": "A cryptographic system is defined by a five-tuple (P, C, K, E, D). Clearly explain the meaning and role of each component and draw the Model of Cryptographic System.",
+        "qVi": "Một hệ mật được định nghĩa bởi bộ 5 thành phần (P, C, K, E, D). Hãy giải thích rõ ý nghĩa, vai trò của từng thành phần và vẽ sơ đồ Mô hình Hệ mật.",
+        "aEn": "P (Plaintext space): finite set of possible original messages. C (Ciphertext space): finite set of possible encrypted outputs. K (Key space): finite set of possible keys controlling encryption/decryption. E (Encryption algorithms): family of functions Ek: P → C transforming plaintext into ciphertext. D (Decryption algorithms): family of functions Dk': C → P recovering plaintext such that Dk'(Ek(x)) = x (k' = k in symmetric, k' ≠ k in asymmetric). Diagram includes Sender → E → Insecure Channel (C) → D → Recipient, with Key Source delivering K via a Secure Channel.",
+        "aVi": "P (Không gian bản rõ): tập hữu hạn các thông điệp gốc có thể có. C (Không gian bản mã): tập hữu hạn các bản mã đầu ra. K (Không gian khóa): tập hữu hạn các khóa điều khiển. E (Họ hàm mã hóa): tập hàm Ek: P → C biến bản rõ thành bản mã. D (Họ hàm giải mã): tập hàm Dk': C → P khôi phục bản rõ sao cho Dk'(Ek(x)) = x (k' = k với đối xứng; k' ≠ k với bất đối xứng). Sơ đồ gồm Sender → E → Kênh không an toàn (C) → D → Recipient, và Key Source gửi khóa K qua Kênh an toàn."
+      }
+    ],
+    "examPredictionsBilingual": [
+      {
+        "en": "Draw the Asymmetric Cryptographic System model (6 ingredients: adds PU/PR pair, removes the secure channel for secret keys) and compare it with Symmetric.",
+        "vi": "Vẽ sơ đồ hệ mật bất đối xứng (6 thành phần: dùng cặp PU/PR, bỏ kênh an toàn truyền khóa bí mật) và so sánh với hệ đối xứng."
+      },
+      {
+        "en": "State the two requirements for secure use of conventional (symmetric) encryption: (1) strong algorithm, (2) secure key distribution/protection.",
+        "vi": "Nêu 2 điều kiện tối thiểu để dùng an toàn mã hóa đối xứng: (1) thuật toán đủ mạnh, (2) phân phối và bảo vệ khóa K an toàn."
+      },
+      {
+        "en": "Explain Kerckhoffs's principle: security depends only on secrecy of key K, not secrecy of algorithms E and D.",
+        "vi": "Giải thích nguyên lý Kerckhoffs: độ an toàn chỉ phụ thuộc vào tính bí mật của khóa K, không phải việc giấu thuật toán E và D."
+      }
+    ]
+  }
+};
+
+const SHORT_VARIANTS_VI = {
+  "1": [
+    "Sự khác nhau giữa plaintext (bản rõ) và ciphertext (bản mã) là gì?",
+    "Quá trình nào biến đổi plaintext thành ciphertext và ngược lại?",
+    "Vì sao ciphertext được coi là an toàn khi truyền trên kênh không bảo mật?"
+  ],
+  "2": [
+    "Cách tính wildcard mask từ subnet mask như thế nào?",
+    "Phân biệt ý nghĩa bit 0 và bit 1 trong wildcard mask so với subnet mask.",
+    "Điều gì xảy ra nếu gói tin không khớp với bất kỳ dòng nào trong Cisco ACL?"
+  ],
+  "3": [
+    "Wildcard mask nào khớp với dải 192.168.0.0 đến 192.168.3.255? (0.0.3.255)",
+    "Wildcard mask của mạng /26 và /27 là gì? (/26 → 0.0.0.63; /27 → 0.0.0.31)",
+    "Viết ACL khớp đúng 1 host 10.1.1.5 không dùng từ khóa host (0.0.0.0)."
+  ],
+  "4": [
+    "Cho ví dụ thực tế về plaintext và ciphertext trong giao tiếp hằng ngày.",
+    "Trong hệ mật đối xứng, đầu vào của thuật toán giải mã là gì?",
+    "Phân biệt cleartext và plaintext trong an ninh mạng."
+  ],
+  "5": [
+    "Khóa nào được dùng để mã hóa thông điệp trong mã hóa bất đối xứng nhằm bảo mật?",
+    "Khóa nào được dùng để xác minh chữ ký số?",
+    "So sánh vai trò của Public Key và Private Key trong RSA."
+  ],
+  "6": [
+    "Phân biệt mã khối (block cipher) và mã dòng (stream cipher), cho mỗi loại 1 ví dụ.",
+    "Vì sao DES không còn được coi là an toàn cho ứng dụng hiện đại?",
+    "AES hỗ trợ những kích thước khóa nào? (128, 192, 256 bit)"
+  ],
+  "7": [
+    "Ưu điểm và nhược điểm chính của mật mã đối xứng là gì?",
+    "Cần bao nhiêu khóa bí mật cho 10 người giao tiếp đối xứng? (10×9/2 = 45)",
+    "Nêu một tên gọi khác của mã hóa khóa đối xứng."
+  ],
+  "8": [
+    "Độ an toàn của RSA dựa trên bài toán toán học nào?",
+    "Tại sao mã hóa bất đối xứng thường chậm hơn mã hóa đối xứng?",
+    "Kể tên một thuật toán bất đối xứng thường dùng để trao đổi khóa."
+  ],
+  "9": [
+    "Sự khác biệt giữa mã hóa (encryption) và băm (hashing) là gì?",
+    "Kể tên 2 thuật toán băm và độ dài đầu ra (MD5: 128-bit, SHA-1: 160-bit, SHA-256: 256-bit).",
+    "Hàm băm bảo vệ chính cho tính chất nào trong bộ ba CIA? (Integrity)"
+  ],
+  "10": [
+    "Viết wildcard mask cho mạng /29. (0.0.0.7)",
+    "Viết wildcard mask cho mạng /16. (0.0.255.255)",
+    "Đổi subnet mask 255.255.240.0 sang wildcard mask. (0.0.15.255)"
+  ],
+  "11": [
+    "Liệt kê 3 trụ cột của bộ ba CIA.",
+    "Dịch vụ bảo mật nào ngăn người gửi phủ nhận đã gửi thông điệp? (Non-repudiation)",
+    "Mật mã học bảo vệ dữ liệu đang truyền (in transit) và lưu trữ (at rest) như thế nào?"
+  ],
+  "12": [
+    "Trong wildcard mask, bit \"1\" có nghĩa là gì? (Bỏ qua / Ignore)",
+    "Wildcard mask 255.255.255.255 tương ứng với từ khóa nào? (any)",
+    "Wildcard mask 0.0.0.0 tương ứng với từ khóa nào? (host)"
+  ],
+  "13": [
+    "Kẻ tấn công sửa gói tin trên đường truyền và bên nhận phát hiện qua SHA-256. Tính chất nào được bảo vệ? (Integrity)",
+    "Ngân hàng xác minh danh tính khách qua chứng thư số. Tính chất nào được bảo vệ? (Authentication)",
+    "Hành vi bắt gói tin nhưng không chỉnh sửa gọi là tấn công gì? (Passive attack)"
+  ],
+  "14": [
+    "Điều gì xảy ra nếu khóa bí mật (private key) của người dùng bị lộ?",
+    "Khóa nào dùng để ký tài liệu tạo chữ ký số? (Private key người gửi)",
+    "Khóa nào dùng để giải mã thông điệp mã hóa bằng khóa công khai của Alice? (Private key của Alice)"
+  ],
+  "15": [
+    "Tăng độ dài khóa ảnh hưởng thế nào đến tấn công vét cạn?",
+    "Tại sao mật mã Caesar cực kỳ dễ bị vét cạn? (Chỉ có 25 khóa)",
+    "Phân biệt tấn công vét cạn (brute-force) và tấn công phân tích mã (cryptanalytic)."
+  ],
+  "16": [
+    "Từ khóa nào thay thế cho 0.0.0.0 255.255.255.255 trong ACL? (any)",
+    "Viết câu lệnh ACL tương đương cho: permit ip 10.0.0.5 0.0.0.0 any.",
+    "Nên đặt Standard ACL và Extended ACL ở đâu trên mạng? (Standard: gần đích; Extended: gần nguồn)"
+  ],
+  "17": [
+    "Tại sao ứng dụng nên thêm Salt khi băm mật khẩu?",
+    "Tấn công từ điển (dictionary) hoặc bảng cầu vồng (rainbow table) là gì?",
+    "Tính chất nào của hàm băm ngăn 2 đầu vào khác nhau sinh cùng 1 digest? (Collision resistance)"
+  ],
+  "18": [
+    "Diffie-Hellman không xác thực dễ bị tấn công nào? (Man-in-the-Middle)",
+    "IPsec giải quyết bài toán trao đổi khóa ở IKE Phase 1 ra sao? (Dùng DH Group)",
+    "Diffie-Hellman dựa trên bài toán toán học nào? (Logarit rời rạc / DLP)"
+  ],
+  "19": [
+    "Một chuỗi băm SHA-256 có bao nhiêu ký tự hex? (64 ký tự)",
+    "Chuỗi digest của SHA-1 dài bao nhiêu bit? (160 bit = 40 ký tự hex)",
+    "Vì sao MD5 không còn được khuyên dùng cho chữ ký số? (Dễ bị xung đột - collision)"
+  ],
+  "20": [
+    "Chữ ký số có đảm bảo tính bảo mật nội dung (confidentiality) không? (Không)",
+    "Người gửi dùng khóa nào để ký và người nhận dùng khóa nào để xác minh?",
+    "Vì sao chữ ký số áp dụng trên giá trị băm thay vì toàn bộ thông điệp? (Tối ưu tốc độ)"
+  ]
+};
+
+if (typeof ESSAY_GUIDES_DATA !== 'undefined' && Array.isArray(ESSAY_GUIDES_DATA)) {
+  ESSAY_GUIDES_DATA.forEach(item => {
+    const extra = ESSAY_EXTRA_VI[item.id];
+    if (extra) {
+      item.titleVi = extra.titleVi;
+      item.theoryQA = extra.theoryQA;
+      item.examPredictionsBilingual = extra.examPredictionsBilingual;
+    }
+  });
+}
+
+if (typeof SHORT_ESSAY_DATA !== 'undefined' && Array.isArray(SHORT_ESSAY_DATA)) {
+  SHORT_ESSAY_DATA.forEach(item => {
+    const vv = SHORT_VARIANTS_VI[item.id];
+    if (vv) item.variantsVi = vv;
+  });
+}
