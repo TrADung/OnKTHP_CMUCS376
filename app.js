@@ -1133,7 +1133,7 @@ function renderEssayGuides() {
         <div class="px-4 py-2.5 rounded-xl bg-amber-50/70 dark:bg-stone-800/70 border border-amber-200/70 dark:border-stone-700 text-xs text-ink-600 dark:text-stone-300"><strong class="text-amber-900 dark:text-amber-300"><i class="fa-solid fa-lightbulb mr-1"></i>Mẹo kiểm tra:</strong> ${escapeHtml(item.tip)}</div>
 
         ${(item.theoryQA && item.theoryQA.length) ? `
-        <details class="rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/55 dark:bg-amber-950/20 p-4 group" open>
+        <details class="rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/55 dark:bg-amber-950/20 p-4 group">
           <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
             <span><i class="fa-solid fa-book-open mr-1.5"></i>Câu hỏi Lý thuyết &amp; Bài tập theo đề cương (Song ngữ Anh – Việt)</span>
             <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
@@ -1152,7 +1152,7 @@ function renderEssayGuides() {
           </div>
         </details>` : ''}
 
-        <details class="prediction-box rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-sky-950/25 p-4 group" open>
+        <details class="prediction-box rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-sky-950/25 p-4 group">
           <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-sky-900 dark:text-sky-300">
             <span><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Kiến thức liên quan &amp; Dự đoán biến thể đề thi (Song ngữ Anh – Việt)</span>
             <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition"></i>
