@@ -29,7 +29,7 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body class="min-h-screen flex flex-col transition-colors duration-200 selection:bg-amber-200 selection:text-ink-900">
 
@@ -288,37 +288,52 @@
         </div>
 
         <div id="quiz-active" class="hidden max-w-3xl mx-auto space-y-4">
+          <!-- Header tiến độ + thống kê nhanh -->
           <div class="bg-white dark:bg-stone-900 p-4 sm:px-6 rounded-2xl border border-cream-300 dark:border-stone-800 flex items-center justify-between gap-4 shadow-sm">
-            <div class="flex-1">
-              <div class="flex items-center justify-between text-xs font-bold mb-2">
-                <span id="quiz-progress-text" class="text-ink-900 dark:text-cream-50 tabular-nums">Câu 1 / 50</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2">
+                <div class="flex items-center gap-2.5">
+                  <span id="quiz-progress-text" class="text-ink-900 dark:text-cream-50 tabular-nums">Câu 1 / 50</span>
+                  <span id="quiz-live-stats" class="inline-flex items-center gap-2 text-[11px] font-semibold tabular-nums"></span>
+                </div>
                 <span class="inline-flex items-center gap-1.5 text-ink-600 dark:text-stone-300 font-mono tabular-nums"><i class="fa-regular fa-clock text-amber-700"></i><span id="quiz-timer">00:00</span></span>
               </div>
               <div class="w-full h-2 bg-cream-200 dark:bg-stone-800 rounded-full overflow-hidden">
-                <div id="quiz-progress-bar" class="h-full bg-ink-900 dark:bg-amber-400 transition-all duration-300" style="width: 2%"></div>
+                <div id="quiz-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 2%"></div>
               </div>
             </div>
-            <button type="button" onclick="exitQuiz()" class="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full bg-cream-100 dark:bg-stone-800 text-ink-900 dark:text-stone-200 hover:bg-red-50 hover:text-red-700 transition">
+            <button type="button" onclick="exitQuiz()" class="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full bg-cream-100 dark:bg-stone-800 text-ink-900 dark:text-stone-200 hover:bg-red-50 hover:text-red-700 transition shrink-0">
               <i class="fa-solid fa-xmark"></i><span>Thoát</span>
             </button>
           </div>
 
+          <!-- Thẻ câu hỏi -->
           <div class="bg-white dark:bg-stone-900 p-6 sm:p-9 rounded-[26px] border border-cream-300 dark:border-stone-800 shadow-sm">
-            <div class="flex items-center gap-2 mb-3">
-              <span id="quiz-q-tag" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-cream-100 dark:bg-stone-800 text-xs font-bold text-ink-600 dark:text-stone-300"><span>Chuyên đề</span></span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="quiz-q-tag" class="inline-flex flex-wrap items-center gap-1.5 px-3.5 py-1 rounded-full bg-cream-100 dark:bg-stone-800 text-xs font-bold text-ink-900 dark:text-stone-100"><span>Chuyên đề</span></span>
+              <button type="button" id="btn-bookmark-q" onclick="toggleBookmarkCurrent()" title="Đánh dấu câu này để xem lại (Phím B)" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold transition border-cream-300 dark:border-stone-700 text-ink-600 dark:text-stone-300 hover:border-amber-500 hover:text-amber-600 shrink-0">
+                <i class="fa-regular fa-bookmark"></i><span class="hidden sm:inline">Đánh dấu</span>
+              </button>
             </div>
             <h3 id="quiz-q-text" class="text-base sm:text-lg font-bold text-ink-900 dark:text-cream-50 leading-relaxed mb-6">Nội dung câu hỏi...</h3>
             <div id="quiz-options" class="space-y-3"></div>
-            <div id="quiz-explanation" class="hidden mt-6 p-4 rounded-2xl bg-amber-50/90 dark:bg-stone-800 border border-amber-200 dark:border-stone-700 text-sm">
-              <div class="font-bold text-amber-950 dark:text-amber-300 mb-1 flex items-center gap-2"><i class="fa-solid fa-circle-info"></i><span>Giải thích chi tiết:</span></div>
-              <p id="quiz-explanation-text" class="text-ink-900 dark:text-stone-200 leading-relaxed"></p>
+            <div id="quiz-explanation" class="hidden mt-6 p-4 rounded-2xl border text-sm transition-colors">
+              <div id="quiz-explanation-title" class="font-bold mb-1 flex items-center gap-2"></div>
+              <p id="quiz-explanation-text" class="text-ink-900 dark:text-stone-100 leading-relaxed"></p>
             </div>
           </div>
 
+          <!-- Thanh điều hướng câu trước / sau -->
           <div class="flex items-center justify-between gap-3">
             <button type="button" id="btn-prev-q" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-stone-900 border border-cream-300 dark:border-stone-800 text-xs sm:text-sm font-bold text-ink-900 dark:text-stone-200 disabled:opacity-40 transition">
               <i class="fa-solid fa-arrow-left"></i><span>Câu trước</span>
             </button>
+            <div class="hidden md:flex items-center gap-2 text-[11px] text-ink-400 dark:text-stone-400">
+              <span><span class="kbd-hint">A–F</span> chọn</span>
+              <span><span class="kbd-hint">Enter</span> chấm</span>
+              <span><span class="kbd-hint">←</span> <span class="kbd-hint">→</span> chuyển</span>
+              <span><span class="kbd-hint">B</span> đánh dấu</span>
+            </div>
             <div class="flex gap-2.5">
               <button type="button" id="btn-next-q" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-ink-900 hover:bg-ink-800 dark:bg-cream-100 dark:hover:bg-white text-cream-50 dark:text-ink-900 text-xs sm:text-sm font-bold shadow-sm transition">
                 <span>Câu tiếp theo</span><i class="fa-solid fa-arrow-right"></i>
@@ -329,9 +344,21 @@
             </div>
           </div>
 
-          <div class="bg-white dark:bg-stone-900 p-4 sm:px-6 rounded-2xl border border-cream-300 dark:border-stone-800 shadow-sm">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-ink-400 dark:text-stone-400 mb-3 flex items-center gap-2"><i class="fa-solid fa-table-cells"></i><span>Bảng điều hướng câu hỏi</span></div>
-            <div id="quiz-palette" class="flex flex-wrap gap-1.5"></div>
+          <!-- Bảng điều hướng 98 câu có thu gọn & bộ lọc -->
+          <div class="bg-white dark:bg-stone-900 p-4 sm:px-6 rounded-2xl border border-cream-300 dark:border-stone-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-ink-600 dark:text-stone-300 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-amber-600"></i>
+                <span>Bảng điều hướng câu hỏi</span>
+              </div>
+              <button type="button" id="btn-toggle-palette" onclick="togglePaletteCollapse()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-100 dark:bg-stone-800 text-[11px] font-bold text-ink-600 dark:text-stone-300 hover:bg-cream-200 dark:hover:bg-stone-700 transition">
+                <i class="fa-solid fa-chevron-up text-[10px]"></i><span>Thu gọn</span>
+              </button>
+            </div>
+            <div id="palette-body" class="space-y-3">
+              <div id="palette-filters" class="flex flex-wrap gap-1.5"></div>
+              <div id="quiz-palette" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
         </div>
 
@@ -450,7 +477,7 @@
     <button type="button" onclick="switchTab('stats')" data-tab="stats" class="mob-nav-btn liquid-tab-inactive flex flex-col items-center justify-center py-2 px-0.5 rounded-full text-[9px] font-medium transition-all duration-200"><i class="fa-solid fa-chart-simple text-[12px] mb-0.5"></i><span>Thống kê</span></button>
   </nav>
 
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

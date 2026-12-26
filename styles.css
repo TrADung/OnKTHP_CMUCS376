@@ -1,5 +1,5 @@
 /* =========================================================================
-   CUSTOM EDITORIAL & LIQUID GLASS STYLES (DTE CS 231)
+   CUSTOM EDITORIAL & LIQUID GLASS STYLES (CMU-CS 376) - v3 UI Optimized
    ========================================================================= */
 
 * {
@@ -187,7 +187,7 @@ body {
   text-justify: inter-word;
 }
 
-/* ==================== NEW STYLES: TỰ LUẬN NGẮN & TỰ LUẬN TINH GIẢN ==================== */
+/* ==================== TỰ LUẬN NGẮN & TỰ LUẬN TINH GIẢN ==================== */
 .draft-textarea {
   width: 100%;
   resize: vertical;
@@ -225,15 +225,118 @@ body {
   text-justify: inter-word;
 }
 
-/* Multi-select quiz badge */
+/* ==================== V3 UI OPTIMIZATIONS ==================== */
 .multi-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.15rem 0.6rem;
+  padding: 0.15rem 0.65rem;
   border-radius: 9999px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.02em;
   margin-left: 0.35rem;
+}
+
+/* Check button states for multi-select */
+.btn-check-multi {
+  transition: all 0.18s ease;
+}
+.btn-check-multi:disabled {
+  background: #E5E7EB;
+  color: #6B7280;
+  border: 1px solid #D1D5DB;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+.dark .btn-check-multi:disabled {
+  background: #272624;
+  color: #78716C;
+  border: 1px solid #3C3A36;
+}
+.btn-check-multi.is-partial {
+  background: rgba(245, 158, 11, 0.18);
+  color: #92400E;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+.dark .btn-check-multi.is-partial {
+  background: rgba(245, 158, 11, 0.15);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+.btn-check-multi.is-ready {
+  background: #D97706;
+  color: #FFFFFF;
+  border: 1px solid #F59E0B;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+.btn-check-multi.is-ready:hover {
+  background: #B45309;
+  transform: translateY(-1px);
+}
+
+/* Explanation box state styling */
+#quiz-explanation.is-correct {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+#quiz-explanation.is-wrong {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.dark #quiz-explanation.is-correct {
+  background: rgba(6, 78, 59, 0.35);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+.dark #quiz-explanation.is-wrong {
+  background: rgba(127, 29, 29, 0.35);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* Bookmarked indicator dot on palette button */
+.palette-btn {
+  position: relative;
+}
+.palette-btn.is-bookmarked::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #F59E0B;
+  border: 1.5px solid #FFFFFF;
+}
+.dark .palette-btn.is-bookmarked::after {
+  border-color: #1C1B19;
+}
+
+/* Compact keyboard hint keycap */
+.kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.35rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 5px;
+  border: 1px solid #D6D3C7;
+  background: #FAF9F5;
+  color: #5C5A54;
+}
+.dark .kbd-hint {
+  border-color: #44403C;
+  background: #292524;
+  color: #D6D3D1;
+}
+
+/* Compact scrollable palette on mobile */
+@media (max-width: 640px) {
+  #quiz-palette {
+    max-height: 152px;
+    overflow-y: auto;
+    padding: 2px;
+  }
 }

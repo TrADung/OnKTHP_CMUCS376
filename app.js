@@ -1,12 +1,14 @@
 // =========================================================================
 // STATE MANAGEMENT & APPLICATION LOGIC (CMU-CS 376 – Network Security & Cryptography)
-// Hỗ trợ đầy đủ: Câu trắc nghiệm chọn 1 & chọn NHIỀU đáp án + Trả lời ngắn + Tự luận + Dự đoán biến thể
+// v3: Checkbox Multi-select, Palette Collapse & Filters, Bookmarks,
+//     Live Stats, Keyboard Shortcuts (A-F / 1-6 / Enter / ← / → / B)
 // =========================================================================
 
 const STORAGE_KEY = 'cmucs376_netsec_study_v2';
 let appState = {
   sessions: [],
   wrongQuestionIds: [],
+  bookmarkedIds: [],
   topicStats: {
     crypto: { correct: 0, total: 0, name: 'Phần I: Mật mã học cổ điển, đối xứng & bất đối xứng (46 câu)' },
     vpn: { correct: 0, total: 0, name: 'Phần II: RSA, Chữ ký số & IPsec / VPN (21 câu)' },
@@ -27,6 +29,7 @@ function loadState() {
       appState = {
         ...appState,
         ...parsed,
+        bookmarkedIds: parsed.bookmarkedIds || [],
         shortEssayMastered: parsed.shortEssayMastered || [],
         shortEssayDrafts: parsed.shortEssayDrafts || {},
         essayMastered: parsed.essayMastered || [],
@@ -108,13 +111,16 @@ function quickPracticeWrong() {
   if (appState.wrongQuestionIds.length > 0) startQuizSession();
 }
 
-// ==================== QUIZ LOGIC (FLEXIBLE OPTION COUNT + SINGLE & MULTI-SELECT) ====================
+// ==================== QUIZ LOGIC ====================
 let selectedQuizCount = 50;
 let selectedQuizMode = 'instant';
+let paletteFilter = 'all'; // 'all' | 'unanswered' | 'wrong' | 'bookmarked'
+let isPaletteCollapsed = false;
+
 let currentQuiz = {
   questions: [],
-  userAnswers: [],     // single: number|null | multi: number[]
-  revealedMulti: [],   // boolean[] for instant mode multi-select check
+  userAnswers: [],
+  revealedMulti: [],
   currentIndex: 0,
   startTime: null,
   timerInterval: null,
@@ -158,7 +164,7 @@ function arraysEqualAsSets(a, b) {
 }
 
 function getOptionLabel(index) {
-  if (index >= 0 && index < 26) return String.fromCharCode(65 + index); // A..Z
+  if (index >= 0 && index < 26) return String.fromCharCode(65 + index);
   return String(index + 1);
 }
 
@@ -185,6 +191,14 @@ function isQuestionAnswered(q, userAns) {
   return userAns !== null && userAns !== undefined;
 }
 
+function isQuestionRevealed(i) {
+  const q = currentQuiz.questions[i];
+  if (!q) return false;
+  return q.multi
+    ? (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[i])
+    : (selectedQuizMode === 'instant' && isQuestionAnswered(q, currentQuiz.userAnswers[i]));
+}
+
 function startQuizSession() {
   if (typeof QUIZ_BANK === 'undefined' || !Array.isArray(QUIZ_BANK) || QUIZ_BANK.length === 0) {
     alert('Không tải được ngân hàng câu hỏi (QUIZ_BANK). Vui lòng kiểm tra file data.js và tải lại trang.');
@@ -207,9 +221,7 @@ function startQuizSession() {
     return;
   }
 
-  if (currentQuiz.timerInterval) {
-    clearInterval(currentQuiz.timerInterval);
-  }
+  if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
 
   const shuffledPool = shuffleArray(pool).slice(0, selectedQuizCount).map(q => {
     const opts = Array.isArray(q.options) ? q.options : [];
@@ -231,6 +243,7 @@ function startQuizSession() {
     };
   });
 
+  paletteFilter = 'all';
   currentQuiz = {
     questions: shuffledPool,
     userAnswers: shuffledPool.map(q => q.multi ? [] : null),
@@ -261,6 +274,53 @@ function formatTime(sec) {
   return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 }
 
+function toggleBookmarkCurrent() {
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  if (!q) return;
+  if (appState.bookmarkedIds.includes(q.id)) {
+    appState.bookmarkedIds = appState.bookmarkedIds.filter(id => id !== q.id);
+  } else {
+    appState.bookmarkedIds.push(q.id);
+  }
+  saveState();
+  renderBookmarkButton();
+  renderQuizPalette();
+}
+
+function renderBookmarkButton() {
+  const btn = document.getElementById('btn-bookmark-q');
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  if (!btn || !q) return;
+  const isBm = appState.bookmarkedIds.includes(q.id);
+  if (isBm) {
+    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold transition border-amber-400 bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:border-amber-500 dark:text-amber-200 shrink-0';
+    btn.innerHTML = '<i class="fa-solid fa-bookmark"></i><span class="hidden sm:inline">Đã đánh dấu</span>';
+  } else {
+    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold transition border-cream-300 dark:border-stone-700 text-ink-600 dark:text-stone-300 hover:border-amber-500 hover:text-amber-600 shrink-0';
+    btn.innerHTML = '<i class="fa-regular fa-bookmark"></i><span class="hidden sm:inline">Đánh dấu</span>';
+  }
+}
+
+function updateLiveStats() {
+  const statsEl = document.getElementById('quiz-live-stats');
+  if (!statsEl) return;
+  const total = currentQuiz.questions.length;
+  if (selectedQuizMode === 'instant') {
+    let ok = 0, bad = 0;
+    currentQuiz.questions.forEach((q, i) => {
+      if (isQuestionRevealed(i)) {
+        if (isQuestionCorrect(q, currentQuiz.userAnswers[i])) ok++;
+        else bad++;
+      }
+    });
+    const left = total - ok - bad;
+    statsEl.innerHTML = `<span class="text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-check mr-0.5"></i>${ok}</span><span class="text-red-600 dark:text-red-400"><i class="fa-solid fa-xmark mr-0.5"></i>${bad}</span><span class="text-ink-400 dark:text-stone-400">Còn ${left}</span>`;
+  } else {
+    const done = currentQuiz.questions.filter((q, i) => isQuestionAnswered(q, currentQuiz.userAnswers[i])).length;
+    statsEl.innerHTML = `<span class="text-amber-700 dark:text-amber-300">Đã làm ${done}/${total}</span>`;
+  }
+}
+
 function renderQuizQuestion() {
   const idx = currentQuiz.currentIndex;
   const total = currentQuiz.questions.length;
@@ -268,17 +328,17 @@ function renderQuizQuestion() {
   if (!q) return;
 
   const userChoice = currentQuiz.userAnswers[idx];
-  const isRevealed = q.multi
-    ? (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[idx])
-    : (selectedQuizMode === 'instant' && userChoice !== null && userChoice !== undefined);
+  const isRevealed = isQuestionRevealed(idx);
 
   document.getElementById('quiz-progress-text').textContent = `Câu ${idx + 1} / ${total}`;
   document.getElementById('quiz-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+  updateLiveStats();
+  renderBookmarkButton();
 
   const multiBadge = q.multi
     ? `<span class="multi-badge bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700"><i class="fa-solid fa-square-check text-[10px]"></i><span>${q.selectHint || `Chọn ${q.correctIndices.length} đáp án`}</span></span>`
     : '';
-  document.getElementById('quiz-q-tag').innerHTML = `<i class="fa-solid fa-tag text-amber-700 text-[10px]"></i><span>${escapeHtml(q.topicName || 'Trắc nghiệm')}</span>${multiBadge ? ' ' + multiBadge : ''}`;
+  document.getElementById('quiz-q-tag').innerHTML = `<i class="fa-solid fa-tag text-amber-600 text-[10px]"></i><span>${escapeHtml(q.topicName || 'Trắc nghiệm')}</span>${multiBadge ? ' ' + multiBadge : ''}`;
   document.getElementById('quiz-q-text').innerHTML = escapeHtml(`${idx + 1}. ${q.q}`).replace(/\n/g, '<br>');
 
   const optionsContainer = document.getElementById('quiz-options');
@@ -290,47 +350,59 @@ function renderQuizQuestion() {
     const isSelected = q.multi ? Array.isArray(userChoice) && userChoice.includes(optIdx) : userChoice === optIdx;
     const isCorrectOpt = q.multi ? q.correctIndices.includes(optIdx) : optIdx === q.correctIndex;
 
-    let stateClass = 'border-cream-300 dark:border-stone-800 hover:border-ink-900 dark:hover:border-stone-600 bg-cream-50/70 dark:bg-stone-800/50 text-ink-900 dark:text-stone-100';
+    let stateClass = 'border-cream-300 dark:border-stone-700/90 hover:border-ink-900 dark:hover:border-amber-400/70 bg-cream-50/70 dark:bg-stone-800/50 text-ink-900 dark:text-stone-100';
     let badgeClass = 'bg-white dark:bg-stone-800 border-cream-300 dark:border-stone-600 text-ink-900 dark:text-stone-200';
     let statusIcon = '';
 
     if (isRevealed) {
       if (isCorrectOpt && isSelected) {
-        stateClass = 'border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-semibold';
-        badgeClass = 'bg-emerald-700 border-emerald-700 text-white';
-        statusIcon = '<i class="fa-solid fa-circle-check text-emerald-700 dark:text-emerald-400 ml-auto mt-1"></i>';
-      } else if (isCorrectOpt && !isSelected) {
-        stateClass = 'border-emerald-600 border-dashed bg-emerald-50/50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-300 font-semibold';
+        stateClass = 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-950 dark:text-emerald-200 font-semibold';
         badgeClass = 'bg-emerald-600 border-emerald-600 text-white';
-        statusIcon = '<span class="ml-auto mt-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">Đáp án đúng</span>';
+        statusIcon = '<i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 ml-auto mt-1 text-base"></i>';
+      } else if (isCorrectOpt && !isSelected) {
+        stateClass = 'border-emerald-500 border-dashed bg-emerald-50/50 dark:bg-emerald-950/35 text-emerald-900 dark:text-emerald-300 font-semibold';
+        badgeClass = 'bg-emerald-600 border-emerald-600 text-white';
+        statusIcon = '<span class="ml-auto mt-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50">Đáp án đúng</span>';
       } else if (!isCorrectOpt && isSelected) {
         stateClass = 'border-red-600 bg-red-50 dark:bg-red-950/60 text-red-950 dark:text-red-200';
         badgeClass = 'bg-red-600 border-red-600 text-white';
-        statusIcon = '<i class="fa-solid fa-circle-xmark text-red-600 dark:text-red-400 ml-auto mt-1"></i>';
+        statusIcon = '<i class="fa-solid fa-circle-xmark text-red-600 dark:text-red-400 ml-auto mt-1 text-base"></i>';
       } else {
-        stateClass = 'border-cream-200 dark:border-stone-800 opacity-55 text-ink-600 dark:text-stone-400';
+        stateClass = 'border-cream-200 dark:border-stone-800 opacity-50 text-ink-600 dark:text-stone-400';
       }
     } else if (isSelected) {
-      stateClass = 'border-ink-900 dark:border-cream-100 bg-cream-100 dark:bg-stone-800 font-semibold text-ink-900 dark:text-white';
-      badgeClass = 'bg-ink-900 dark:bg-cream-100 border-ink-900 text-cream-50 dark:text-ink-900';
-      if (q.multi) statusIcon = '<i class="fa-solid fa-check text-ink-900 dark:text-amber-300 ml-auto mt-1"></i>';
+      stateClass = q.multi
+        ? 'border-amber-500 bg-amber-50/80 dark:bg-amber-950/35 font-semibold text-ink-900 dark:text-white'
+        : 'border-ink-900 dark:border-cream-100 bg-cream-100 dark:bg-stone-800 font-semibold text-ink-900 dark:text-white';
+      badgeClass = q.multi
+        ? 'bg-amber-500 border-amber-500 text-ink-900'
+        : 'bg-ink-900 dark:bg-cream-100 border-ink-900 text-cream-50 dark:text-ink-900';
     }
 
-    const shapeClass = q.multi ? 'rounded-lg' : 'rounded-full';
+    // Checkbox icon on the right for multi-select questions
+    if (!isRevealed && q.multi) {
+      statusIcon = isSelected
+        ? '<i class="fa-solid fa-square-check text-amber-500 ml-auto mt-0.5 text-lg shrink-0"></i>'
+        : '<i class="fa-regular fa-square text-stone-400 dark:text-stone-500 ml-auto mt-0.5 text-lg shrink-0"></i>';
+    }
+
+    const shapeClass = q.multi ? 'rounded-md' : 'rounded-full';
     btn.className = `w-full text-left p-4 rounded-2xl border transition flex items-start gap-3.5 text-sm leading-relaxed ${stateClass}`;
     btn.innerHTML = `<span class="w-7 h-7 ${shapeClass} border flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeClass}">${getOptionLabel(optIdx)}</span><span class="flex-1">${escapeHtml(opt.text)}</span>${statusIcon}`;
     btn.onclick = () => handleSelectOption(optIdx);
     optionsContainer.appendChild(btn);
   });
 
-  // For multi-select in instant mode, show "Kiểm tra đáp án" button
+  // Check button for multi-select in instant mode
   if (q.multi && selectedQuizMode === 'instant' && !isRevealed) {
     const checkBtn = document.createElement('button');
     checkBtn.type = 'button';
-    checkBtn.className = 'mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-40';
     const pickedCount = Array.isArray(userChoice) ? userChoice.length : 0;
+    const reqCount = q.correctIndices.length;
+    const stateCls = pickedCount === 0 ? '' : (pickedCount === reqCount ? 'is-ready' : 'is-partial');
+    checkBtn.className = `btn-check-multi mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold ${stateCls}`;
     checkBtn.disabled = pickedCount === 0;
-    checkBtn.innerHTML = `<i class="fa-solid fa-check-double"></i><span>Kiểm tra đáp án (đã chọn ${pickedCount}/${q.correctIndices.length})</span>`;
+    checkBtn.innerHTML = `<i class="fa-solid fa-check-double"></i><span>Kiểm tra đáp án (đã chọn ${pickedCount}/${reqCount})</span>`;
     checkBtn.onclick = () => {
       currentQuiz.revealedMulti[idx] = true;
       renderQuizQuestion();
@@ -338,9 +410,19 @@ function renderQuizQuestion() {
     optionsContainer.appendChild(checkBtn);
   }
 
+  // Explanation box with semantic color
   const expBox = document.getElementById('quiz-explanation');
+  const expTitle = document.getElementById('quiz-explanation-title');
   if (isRevealed) {
-    expBox.classList.remove('hidden');
+    const right = isQuestionCorrect(q, userChoice);
+    expBox.classList.remove('hidden', 'is-correct', 'is-wrong');
+    expBox.classList.add(right ? 'is-correct' : 'is-wrong');
+    expTitle.className = right
+      ? 'font-bold text-emerald-800 dark:text-emerald-300 mb-1 flex items-center gap-2'
+      : 'font-bold text-red-700 dark:text-red-300 mb-1 flex items-center gap-2';
+    expTitle.innerHTML = right
+      ? '<i class="fa-solid fa-circle-check"></i><span>Chính xác! Giải thích chi tiết:</span>'
+      : '<i class="fa-solid fa-circle-xmark"></i><span>Chưa chính xác. Giải thích chi tiết:</span>';
     document.getElementById('quiz-explanation-text').textContent = q.explain || 'Không có giải thích bổ sung.';
   } else {
     expBox.classList.add('hidden');
@@ -375,30 +457,92 @@ function handleSelectOption(optIdx) {
 function prevQuestion() { if (currentQuiz.currentIndex > 0) { currentQuiz.currentIndex--; renderQuizQuestion(); } }
 function nextQuestion() { if (currentQuiz.currentIndex < currentQuiz.questions.length - 1) { currentQuiz.currentIndex++; renderQuizQuestion(); } }
 
+function togglePaletteCollapse() {
+  isPaletteCollapsed = !isPaletteCollapsed;
+  const body = document.getElementById('palette-body');
+  const btn = document.getElementById('btn-toggle-palette');
+  if (body) body.classList.toggle('hidden', isPaletteCollapsed);
+  if (btn) {
+    btn.innerHTML = isPaletteCollapsed
+      ? '<i class="fa-solid fa-chevron-down text-[10px]"></i><span>Mở rộng</span>'
+      : '<i class="fa-solid fa-chevron-up text-[10px]"></i><span>Thu gọn</span>';
+  }
+}
+
+function setPaletteFilter(f) {
+  paletteFilter = f;
+  renderQuizPalette();
+}
+
 function renderQuizPalette() {
+  const filtersEl = document.getElementById('palette-filters');
   const palette = document.getElementById('quiz-palette');
+  if (!palette) return;
+
+  const counts = {
+    all: currentQuiz.questions.length,
+    unanswered: 0,
+    wrong: 0,
+    bookmarked: 0
+  };
+  currentQuiz.questions.forEach((q, i) => {
+    const ans = currentQuiz.userAnswers[i];
+    if (!isQuestionAnswered(q, ans)) counts.unanswered++;
+    if (isQuestionRevealed(i) && !isQuestionCorrect(q, ans)) counts.wrong++;
+    if (appState.bookmarkedIds.includes(q.id)) counts.bookmarked++;
+  });
+
+  if (filtersEl) {
+    const defs = [
+      { key: 'all', label: `Tất cả (${counts.all})` },
+      { key: 'unanswered', label: `Chưa làm (${counts.unanswered})` },
+      { key: 'wrong', label: `Làm sai (${counts.wrong})` },
+      { key: 'bookmarked', label: `Đánh dấu (${counts.bookmarked})` }
+    ];
+    filtersEl.innerHTML = defs.map(d => {
+      const active = paletteFilter === d.key;
+      const cls = active
+        ? 'bg-ink-900 dark:bg-amber-400 text-cream-50 dark:text-ink-900'
+        : 'bg-cream-100 dark:bg-stone-800 text-ink-600 dark:text-stone-300 hover:bg-cream-200 dark:hover:bg-stone-700';
+      return `<button type="button" onclick="setPaletteFilter('${d.key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition tabular-nums ${cls}">${d.label}</button>`;
+    }).join('');
+  }
+
   palette.innerHTML = '';
+  let renderedCount = 0;
+
   currentQuiz.questions.forEach((q, i) => {
     const ans = currentQuiz.userAnswers[i];
     const answered = isQuestionAnswered(q, ans);
-    const revealed = q.multi
-      ? (selectedQuizMode === 'instant' && currentQuiz.revealedMulti[i])
-      : (selectedQuizMode === 'instant' && answered);
+    const revealed = isQuestionRevealed(i);
+    const isBm = appState.bookmarkedIds.includes(q.id);
+
+    if (paletteFilter === 'unanswered' && answered) return;
+    if (paletteFilter === 'wrong' && !(revealed && !isQuestionCorrect(q, ans))) return;
+    if (paletteFilter === 'bookmarked' && !isBm) return;
+
+    renderedCount++;
     let cls = 'bg-cream-100 dark:bg-stone-800 text-ink-600 dark:text-stone-300 border border-cream-300 dark:border-stone-700';
     if (answered) {
       cls = revealed
-        ? (isQuestionCorrect(q, ans) ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-red-600 text-white border-red-600')
+        ? (isQuestionCorrect(q, ans) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-red-600 text-white border-red-600')
         : 'bg-ink-900 dark:bg-cream-100 text-cream-50 dark:text-ink-900 border-ink-900';
     }
-    if (i === currentQuiz.currentIndex) cls += ' ring-2 ring-offset-1 ring-amber-600 dark:ring-offset-stone-900';
+    if (i === currentQuiz.currentIndex) cls += ' ring-2 ring-offset-1 ring-amber-500 dark:ring-offset-stone-900';
+    if (isBm) cls += ' is-bookmarked';
+
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `w-8 h-8 rounded-full text-xs font-bold tabular-nums transition ${cls}`;
+    b.className = `palette-btn w-8 h-8 rounded-full text-xs font-bold tabular-nums transition ${cls}`;
     b.textContent = i + 1;
     b.title = q.multi ? 'Câu chọn nhiều đáp án' : 'Câu chọn 1 đáp án';
     b.onclick = () => { currentQuiz.currentIndex = i; renderQuizQuestion(); };
     palette.appendChild(b);
   });
+
+  if (renderedCount === 0) {
+    palette.innerHTML = '<div class="text-xs text-ink-400 dark:text-stone-400 py-2">Không có câu nào trong bộ lọc này.</div>';
+  }
 }
 
 function exitQuiz() {
@@ -483,6 +627,60 @@ function finishQuizSession() {
   document.getElementById('res-wrong').textContent = total - correctCount;
   document.getElementById('res-time').textContent = timeStr;
 }
+
+// ==================== KEYBOARD SHORTCUTS ====================
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+  const activeBox = document.getElementById('quiz-active');
+  if (!activeBox || activeBox.classList.contains('hidden')) return;
+
+  const q = currentQuiz.questions[currentQuiz.currentIndex];
+  if (!q) return;
+
+  const key = e.key.toLowerCase();
+
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    prevQuestion();
+    return;
+  }
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    nextQuestion();
+    return;
+  }
+  if (key === 'b') {
+    e.preventDefault();
+    toggleBookmarkCurrent();
+    return;
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const idx = currentQuiz.currentIndex;
+    if (q.multi && selectedQuizMode === 'instant' && !currentQuiz.revealedMulti[idx]) {
+      const picked = Array.isArray(currentQuiz.userAnswers[idx]) ? currentQuiz.userAnswers[idx].length : 0;
+      if (picked > 0) {
+        currentQuiz.revealedMulti[idx] = true;
+        renderQuizQuestion();
+      }
+    } else if (idx < currentQuiz.questions.length - 1) {
+      nextQuestion();
+    }
+    return;
+  }
+
+  // Options A-F or 1-6
+  let optIdx = -1;
+  if (key >= '1' && key <= '6') optIdx = parseInt(key, 10) - 1;
+  else if (key >= 'a' && key <= 'f') optIdx = key.charCodeAt(0) - 97;
+
+  if (optIdx >= 0 && optIdx < q.shuffledOptions.length) {
+    e.preventDefault();
+    handleSelectOption(optIdx);
+  }
+});
 
 // ==================== CUSTOM INLINE SVG DIAGRAMS (CMU-CS 376) ====================
 function getEssaySvg(key) {
@@ -587,7 +785,7 @@ function getEssaySvg(key) {
   return '';
 }
 
-// ==================== TAB 3: SHORT ANSWERS (WITH RELATED & PREDICTIONS) ====================
+// ==================== TAB 3: SHORT ANSWERS ====================
 let selectedShortFilter = 'all';
 let revealedShortIds = new Set();
 
@@ -836,7 +1034,7 @@ function renderSolutionVisual(id) {
   return '';
 }
 
-// ==================== TAB 4: ESSAY GUIDES (WITH FULL PROMPT + SOLUTION + RELATED & PREDICTIONS) ====================
+// ==================== TAB 4: ESSAY GUIDES ====================
 let selectedEssayFilter = 'all';
 let revealedEssayPracticeIds = new Set();
 
@@ -968,6 +1166,7 @@ function clearAllStats() {
   if (confirm('Xóa toàn bộ lịch sử làm bài và thống kê trên trình duyệt này?')) {
     appState.sessions = [];
     appState.wrongQuestionIds = [];
+    appState.bookmarkedIds = [];
     appState.shortEssayMastered = [];
     appState.shortEssayDrafts = {};
     appState.essayMastered = [];
